@@ -91,6 +91,7 @@ export function attach(root, reference) {
 
     function canTarget(region) {
         const data = region.dataset;
+        if (data.autoHidden) return false;
         if (gesture.frame && gesture.frame.dataset.windowId === data.windowId) return false;
         return data.dockRegion !== gesture.source || (gesture.panel && region.querySelectorAll('[role=tab]').length > 1);
     }
@@ -236,7 +237,18 @@ export function attach(root, reference) {
             clear();
             event.preventDefault();
         }
+        else if (event.key === 'Escape' && root.dataset.autohideOpen && !event.target.closest('dialog[open]')) {
+            void invoke('CloseHidden');
+            event.preventDefault();
+        }
         if (event.target.matches('[data-resize-split]') && /^(Arrow(Left|Right|Up|Down)|Home)$/.test(event.key)) event.preventDefault();
+    }
+
+    function closeOnOutsidePress(event) {
+        const open = root.dataset.autohideOpen;
+        if (!open || event.target.closest('.studio-auto-hide-rail, dialog[open]')) return;
+        if (event.target.closest('[data-auto-hidden]')?.dataset.autoHidden !== open)
+            void invoke('CloseHidden');
     }
 
     const listeners = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['click', click],
@@ -244,12 +256,14 @@ export function attach(root, reference) {
     for (const [type, handler] of listeners) root.addEventListener(type, handler, true);
     compact.addEventListener('change', reportCompact);
     window.addEventListener('blur', clear);
+    document.addEventListener('pointerdown', closeOnOutsidePress, true);
     reportCompact();
     return { detach() {
         clear();
         for (const [type, handler] of listeners) root.removeEventListener(type, handler, true);
         compact.removeEventListener('change', reportCompact);
         window.removeEventListener('blur', clear);
+        document.removeEventListener('pointerdown', closeOnOutsidePress, true);
         layer.remove();
     } };
 }

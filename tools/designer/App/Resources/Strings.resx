@@ -572,4 +572,7 @@
   <data name="К редактору" xml:space="preserve"><value>Back to editor</value></data>
   <data name="Проверить черновик" xml:space="preserve"><value>Validate draft</value></data>
   <data name="Показать черновик" xml:space="preserve"><value>Preview draft</value></data>
+  <data name="Скрытые панели" xml:space="preserve"><value>Auto-hidden windows</value></data>
+  <data name="Закрепить группу" xml:space="preserve"><value>Pin group</value></data>
+  <data name="Автоскрытие группы" xml:space="preserve"><value>Auto-hide group</value></data>
 </root>

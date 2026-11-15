@@ -10,7 +10,21 @@
     var preview = layout.FirstOrDefault(item => item.Node.Id == StudioDockLayout.PreviewId);
 }
 
-<div class="studio-dock" @ref="Root">
+<div class="studio-dock-shell">
+@foreach (var rail in Layout.Hidden.GroupBy(item => item.Edge))
+{
+    <nav class="studio-auto-hide-rail" data-edge="@rail.Key.ToString().ToLowerInvariant()" aria-label="@T["Скрытые панели"]">
+        @foreach (var item in rail)
+        {
+            @foreach (var id in item.Group.Tabs!)
+            {
+                <button @key="id" type="button" aria-expanded="@(OpenHidden == item.Group.Id && item.Group.Active == id ? "true" : "false")"
+                        aria-controls="@("dock-pane-" + id)" @onclick="() => ShowHidden(item.Group, id)">@Title(id)</button>
+            }
+        }
+    </nav>
+}
+<div class="studio-dock" data-autohide-open="@OpenHidden" @ref="Root">
     <nav class="studio-dock-mobile" aria-label="@T["Рабочая панель"]">
         <button type="button" aria-pressed="@(MobilePanel is null ? "true" : "false")" @onclick="() => SelectMobile(null)">@T["Экран"]</button>
         @foreach (var panel in Panels)
@@ -53,14 +67,24 @@
     @foreach (var item in layout.Where(item => item.Node.Tabs is not null))
     {
         var group = item.Node;
+        var autohidden = item.Hidden is not null;
         <section @key="group.Id" class="studio-dock-group" style="@item.Style" data-dock-region="@group.Id"
                  data-dock-tabs="true" data-window-layer="@Layer(item.Window)"
                  data-window-id="@item.Window?.Root.Id"
+                 data-auto-hidden="@(autohidden ? group.Id : null)" data-auto-visible="@(OpenHidden == group.Id ? "true" : "false")"
                  @onpointerdown="() => Raise(item.Window?.Root.Id)" @onfocusin="() => Raise(item.Window?.Root.Id)">
             @if (item.Window?.Root.Id != group.Id)
             {
-                <header class="studio-dock-title" data-dock-source="@group.Id">
-                    <span>@Title(group.Active)</span>
+                <header class="studio-dock-title">
+                    <span data-dock-source="@group.Id">@Title(group.Active)</span>
+                    @if (item.Window is null)
+                    {
+                        <button class="studio-pin" type="button" aria-label="@T[autohidden ? "Закрепить группу" : "Автоскрытие группы"]"
+                                title="@T[autohidden ? "Закрепить группу" : "Автоскрытие группы"]"
+                                data-unpinned="@(autohidden ? "true" : "false")" @onclick="() => TogglePin(item)">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 3h6M6 3v4L4 9v1h8V9l-2-2V3M8 10v5" /></svg>
+                        </button>
+                    }
                 </header>
             }
             @if (group.Tabs!.Length > 1)
@@ -84,11 +108,13 @@
         if (item is null) continue;
         <section @key="panel.Id" id="@("dock-pane-" + panel.Id)" class="studio-dock-pane" style="@PaneStyle(item)"
                  role="@(item.Node.Tabs!.Length > 1 ? "tabpanel" : "region")" aria-label="@panel.Title" data-active="@(item.Node.Active == panel.Id ? "true" : "false")"
+                 data-auto-hidden="@(item.Hidden is null ? null : item.Node.Id)" data-auto-visible="@(OpenHidden == item.Node.Id ? "true" : "false")"
                  data-mobile-current="@(MobilePanel == panel.Id ? "true" : "false")"
                  @onpointerdown="() => Raise(item.Window?.Root.Id)" @onfocusin="() => Raise(item.Window?.Root.Id)">
             @panel.Content
         </section>
     }
+</div>
 </div>
 
 @code {
@@ -101,10 +127,11 @@
     private ElementReference Root;
     private IJSObjectReference? Module, Transport;
     private DotNetObjectReference<StudioDock>? Reference;
-    private string? MobilePanel, FrontWindow;
+    private string? MobilePanel, FrontWindow, OpenHidden;
     private bool Compact;
 
-    private sealed record Location(DockNode Node, FloatingDock? Window, double X, double Y, double Width, double Height, string Style);
+    private sealed record Location(DockNode Node, FloatingDock? Window, double X, double Y, double Width, double Height, string Style,
+        AutoHiddenDock? Hidden = null);
 
     protected override void OnInitialized()
     {
@@ -134,7 +161,51 @@
     }
 
     private IEnumerable<Location> Locations() => Walk(Layout.Root, null, 0, 0, 1, 1)
-        .Concat(Layout.Floating.SelectMany(window => Walk(window.Root, window, 0, 0, 1, 1)));
+        .Concat(Layout.Floating.SelectMany(window => Walk(window.Root, window, 0, 0, 1, 1)))
+        .Concat(Layout.Hidden.Select(item => new Location(item.Group, null, 0, 0, 0, 0, HiddenStyle(item.Edge), item)));
+
+    private static string HiddenStyle(DockPlacement edge)
+    {
+        const string side = "min(420px,48%)";
+        const string horizontal = "min(300px,48%)";
+        return edge switch
+        {
+            DockPlacement.Left => $"--pane-x:0px;--pane-y:0px;--pane-w:{side};--pane-h:100%;--layer:55",
+            DockPlacement.Right => $"--pane-x:calc(100% - {side});--pane-y:0px;--pane-w:{side};--pane-h:100%;--layer:55",
+            DockPlacement.Top => $"--pane-x:0px;--pane-y:0px;--pane-w:100%;--pane-h:{horizontal};--layer:55",
+            _ => $"--pane-x:0px;--pane-y:calc(100% - {horizontal});--pane-w:100%;--pane-h:{horizontal};--layer:55"
+        };
+    }
+
+    private void TogglePin(Location item)
+    {
+        if (item.Hidden is not null)
+        {
+            Save(Layout.Pin(item.Node.Id));
+            OpenHidden = null;
+            return;
+        }
+        var x = item.X + item.Width / 2;
+        var y = item.Y + item.Height / 2;
+        var edge = new[] { (x, DockPlacement.Left), (1 - x, DockPlacement.Right),
+            (y, DockPlacement.Top), (1 - y, DockPlacement.Bottom) }.MinBy(pair => pair.Item1).Item2;
+        Save(Layout.Unpin(item.Node.Id, edge));
+    }
+
+    private void ShowHidden(DockNode group, string id)
+    {
+        var isOpen = OpenHidden == group.Id && group.Active == id;
+        Activate(group.Id, id);
+        OpenHidden = isOpen ? null : group.Id;
+    }
+
+    [JSInvokable]
+    public Task CloseHidden() => InvokeAsync(() =>
+    {
+        if (OpenHidden is null) return;
+        OpenHidden = null;
+        StateHasChanged();
+    });
 
     private IEnumerable<Location> Walk(DockNode node, FloatingDock? window, double x, double y, double width, double height)
     {
@@ -197,6 +268,7 @@
         if (!Enum.TryParse<DockPlacement>(place, true, out var placement) || !Enum.IsDefined(placement)) return;
         Save(Layout.Drop(source, panel, target, placement, index, Math.Max(0, x), Math.Max(0, y),
             Math.Clamp(width, 240, 1600), Math.Clamp(height, 140, 1000)));
+        if (!Layout.Hidden.Any(item => item.Group.Id == OpenHidden)) OpenHidden = null;
         if (placement == DockPlacement.Float) FrontWindow = Layout.Floating.LastOrDefault()?.Root.Id;
         StateHasChanged();
     });

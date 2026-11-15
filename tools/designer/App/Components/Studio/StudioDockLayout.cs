@@ -31,7 +31,9 @@ internal sealed record DockNode(string Id, string[]? Tabs = null, string? Active
 
 internal sealed record FloatingDock(DockNode Root, int X, int Y, int Width = 380, int Height = 300);
 
-internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating)
+internal sealed record AutoHiddenDock(DockNode Group, DockPlacement Edge, string Anchor, DockPlacement Side, double Size);
+
+internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating, AutoHiddenDock[]? AutoHidden = null)
 {
     public const string PreviewId = "preview";
     public const string FrameId = "frame";
@@ -54,12 +56,22 @@ internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating)
             .Select((p, i) => new FloatingDock(DockNode.Group(p.Id), 100 + i * 30, 80 + i * 28)).ToArray());
     }
 
-    public DockNode? Find(string id) => Root.Find(id) ?? Floating.Select(window => window.Root.Find(id)).FirstOrDefault(node => node is not null);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IReadOnlyList<AutoHiddenDock> Hidden => AutoHidden ?? [];
+    public DockNode? Find(string id) => Root.Find(id) ?? Hidden.FirstOrDefault(item => item.Group.Id == id)?.Group ??
+        Floating.Select(window => window.Root.Find(id)).FirstOrDefault(node => node is not null);
     public FloatingDock? WindowFor(string id) => Floating.FirstOrDefault(window => window.Root.Find(id) is not null);
 
     public StudioDockLayout Edit(string id, Func<DockNode, DockNode?> change)
     {
         if (Root.Find(id) is not null) return this with { Root = Root.Edit(id, change) ?? new(PreviewId) };
+        if (Hidden.FirstOrDefault(item => item.Group.Id == id) is { } hidden)
+        {
+            var updated = change(hidden.Group);
+            return this with { AutoHidden = updated is null
+                ? Hidden.Where(item => item != hidden).ToArray()
+                : Hidden.Select(item => item == hidden ? item with { Group = updated } : item).ToArray() };
+        }
         var windows = new List<FloatingDock>(Floating.Length);
         foreach (var window in Floating)
         {
@@ -67,6 +79,36 @@ internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating)
             if (edited is not null) windows.Add(window with { Root = edited });
         }
         return this with { Floating = windows.ToArray() };
+    }
+
+    public StudioDockLayout Unpin(string id, DockPlacement edge)
+    {
+        var group = Root.Find(id);
+        if (group?.Tabs is null || Parent(Root, id) is not { } parent) return this;
+        var first = parent.First!.Id == id;
+        var anchor = first ? parent.Second! : parent.First!;
+        var side = parent.Columns
+            ? first ? DockPlacement.Left : DockPlacement.Right
+            : first ? DockPlacement.Top : DockPlacement.Bottom;
+        var hidden = new AutoHiddenDock(group, edge, anchor.Id, side, first ? parent.Ratio : 1 - parent.Ratio);
+        var detached = Edit(id, _ => null);
+        return detached with { AutoHidden = [.. Hidden, hidden] };
+    }
+
+    public StudioDockLayout Pin(string id)
+    {
+        if (Hidden.FirstOrDefault(item => item.Group.Id == id) is not { } hidden) return this;
+        var layout = Edit(id, _ => null);
+        if (layout.Root.Find(hidden.Anchor) is not null)
+            return layout.Edit(hidden.Anchor, node => Beside(node, hidden.Group, hidden.Side, hidden.Size));
+        return layout with { Root = Beside(layout.Root, hidden.Group, hidden.Edge, .28) };
+    }
+
+    private static DockNode? Parent(DockNode node, string id)
+    {
+        if (!node.IsSplit) return null;
+        if (node.First!.Id == id || node.Second!.Id == id) return node;
+        return Parent(node.First, id) ?? Parent(node.Second, id);
     }
 
     public StudioDockLayout Drop(string sourceId, string? panelId, string targetId, DockPlacement placement,
@@ -78,6 +120,7 @@ internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating)
         var dragged = panelId is null ? source : DockNode.Group(panelId);
         var existingWindow = WindowFor(sourceId);
 
+        if (Hidden.Any(item => item.Group.Id == targetId)) return this;
         if (placement == DockPlacement.Tabs && sourceId == targetId && panelId is not null && source.Tabs!.Length > 1)
         {
             return Edit(sourceId, node =>
@@ -135,6 +178,8 @@ internal sealed record StudioDockLayout(DockNode Root, FloatingDock[] Floating)
         var seen = new HashSet<string>(StringComparer.Ordinal);
         return Root is not null && Floating is not null && Visit(Root, 0, true) &&
                Floating.All(window => window is not null && Visit(window.Root, 0, false)) &&
+               Hidden.All(item => item is not null && item.Group?.Tabs is not null && item.Edge is >= DockPlacement.Left and <= DockPlacement.Bottom &&
+                   item.Side is >= DockPlacement.Left and <= DockPlacement.Bottom && item.Size is >= .1 and <= .9 && Visit(item.Group, 0, false)) &&
                ids.Contains(PreviewId) && seen.SetEquals(allowed);
 
         bool Visit(DockNode? node, int depth, bool previewAllowed)

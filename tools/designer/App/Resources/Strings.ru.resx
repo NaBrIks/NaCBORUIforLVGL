@@ -572,4 +572,7 @@
   <data name="К редактору" xml:space="preserve"><value>К редактору</value></data>
   <data name="Проверить черновик" xml:space="preserve"><value>Проверить черновик</value></data>
   <data name="Показать черновик" xml:space="preserve"><value>Показать черновик</value></data>
+  <data name="Скрытые панели" xml:space="preserve"><value>Скрытые панели</value></data>
+  <data name="Закрепить группу" xml:space="preserve"><value>Закрепить группу</value></data>
+  <data name="Автоскрытие группы" xml:space="preserve"><value>Автоскрытие группы</value></data>
 </root>
