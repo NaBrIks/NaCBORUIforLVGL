@@ -41,7 +41,6 @@ public sealed partial class DesignerSession : IAsyncDisposable
     private DirectDesignerToolHost? _directTools;
     private IDesignerToolHost? _activeToolHost;
     private CancellationTokenSource? _activeOperation;
-    private string _chatId = Guid.NewGuid().ToString("N");
     private string _targetInstructions = string.Empty;
     private bool _disposed;
 
@@ -212,7 +211,6 @@ public sealed partial class DesignerSession : IAsyncDisposable
         {
             ClearPendingPrompts();
             _conversation.Clear();
-            _chatId = Guid.NewGuid().ToString("N");
             LiveText = LiveReasoning = string.Empty;
             LastTurn = null;
             LastError = null;
@@ -312,7 +310,6 @@ public sealed partial class DesignerSession : IAsyncDisposable
             ModelName = Options.Model,
             ApiKey = Options.ApiKey,
             ConnectionId = $"{Options.Provider}:{Options.ModelEndpoint}",
-            SessionId = _chatId,
             Temperature = Options.Temperature,
             MaxTokens = Options.MaxTokens,
             ReasoningLevel = Options.ReasoningLevel,

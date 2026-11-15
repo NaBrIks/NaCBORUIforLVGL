@@ -47,7 +47,7 @@ come from the actual configured target, not a hardcoded local tool catalog.
 
 ## Build and verify
 
-From tools/designer (its global.json selects the stable .NET 10 SDK):
+From tools/designer (its global.json selects the stable .NET 11 SDK):
 
 ```powershell
 dotnet build Core/Tests/NaCBORUI.Designer.Core.Tests.csproj --artifacts-path ../../local/designer/artifacts
@@ -60,7 +60,7 @@ repository's ignored local directory. The executable verification uses an in-mem
 HttpMessageHandler, exercises SPLA's real HTTP/MCP/OpenAI code, and opens no listener.
 It checks discovery/session headers, model retrieval, multimodal serialization,
 model-tool-model history, image preview, multi-turn state, cancellation and redaction.
-The Core project targets portable net10.0. Successful Windows compilation does not prove
+The Core project targets portable net11.0. Successful Windows compilation does not prove
 Android AOT/trimming or device/network operation; the MAUI shell must verify those.
 
 For an explicitly requested read-only check against a provisioned MCP host, run the

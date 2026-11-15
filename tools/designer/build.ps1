@@ -12,12 +12,12 @@ if ($WithMcp -and $Target -ne 'Windows') { throw '-WithMcp is a Windows option.'
 $arguments = @('build', 'App\App.csproj', '-c', 'Debug', '--artifacts-path', $artifacts)
 if ($SplaRoot) { $arguments += "-p:SplaRoot=$SplaRoot" }
 if ($Target -eq 'Windows') {
-    $arguments += @('-f', 'net10.0-windows10.0.19041.0')
+    $arguments += @('-f', 'net11.0-windows10.0.19041.0', '-p:DesignerPlatform=Windows')
 } else {
     if (!$AndroidSdkDirectory -or !(Test-Path -LiteralPath $AndroidSdkDirectory -PathType Container)) { throw 'Supply -AndroidSdkDirectory with Android platform 36/build tools.' }
     if (!$JavaSdkDirectory -or !(Test-Path -LiteralPath $JavaSdkDirectory -PathType Container)) { throw 'Supply -JavaSdkDirectory with JDK 21.' }
     $rid = if ($Target -eq 'AndroidPhone') { 'android-arm64' } else { 'android-x64' }
-    $arguments += @('-f','net10.0-android', "-p:RuntimeIdentifier=$rid", '-p:AndroidPackageFormats=apk', '-p:EmbedAssembliesIntoApk=true', "-p:AndroidSdkDirectory=$AndroidSdkDirectory", "-p:JavaSdkDirectory=$JavaSdkDirectory")
+    $arguments += @('-f','net11.0-android', "-p:RuntimeIdentifier=$rid", '-p:AndroidPackageFormats=apk', '-p:EmbedAssembliesIntoApk=true', "-p:AndroidSdkDirectory=$AndroidSdkDirectory", "-p:JavaSdkDirectory=$JavaSdkDirectory")
 }
 Push-Location $PSScriptRoot
 try {
@@ -31,5 +31,5 @@ if ($WithMcp) {
     if ($LASTEXITCODE) { throw "Designer MCP configuration failed ($LASTEXITCODE)" }
     & cmake --build $native --config Release --parallel 8
     if ($LASTEXITCODE) { throw "Designer MCP build failed ($LASTEXITCODE)" }
-    Copy-Item -LiteralPath (Join-Path $native 'Release/nacborui_designer_mcp.dll') -Destination (Join-Path $artifacts 'bin/App/debug_net10.0-windows10.0.19041.0/')
+    Copy-Item -LiteralPath (Join-Path $native 'Release/nacborui_designer_mcp.dll') -Destination (Join-Path $artifacts 'bin/App/debug_net11.0-windows10.0.19041.0/')
 }

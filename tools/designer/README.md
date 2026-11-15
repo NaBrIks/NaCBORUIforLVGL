@@ -10,8 +10,8 @@ See [Russian guide](../../docs/readme_maui_designer.ru.md).
 
 ## Source dependencies
 
-Install the .NET 10 MAUI Windows/Android workloads. The application pins SDK 10.0.403
-and MAUI 10.0.110. Install Node.js as specified in the root README and run
+Install the .NET 11 MAUI Windows/Android workloads. The application pins SDK 11.0.100
+and MAUI 11.0.10. Install Node.js as specified in the root README and run
 `npm ci` at the repository root before building. Check out SPLA beside the
 `esp32` directory, or pass `-SplaRoot <absolute SPLA checkout>` to `build.ps1`.
 For direct MSBuild invocation use `-p:SplaRoot=<absolute SPLA checkout>`.
