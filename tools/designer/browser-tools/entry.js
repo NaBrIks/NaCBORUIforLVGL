@@ -10,6 +10,7 @@ import {createFrameSurface} from '../../../packages/project-codec/frame-surface.
 import {createPreviewFrameSource} from './frame.js';
 import {socketFrameFetcher} from './frame-socket.js';
 import {connectTDisplayUsb} from './t-display-usb.js';
+import {designerPropertyCatalog} from './property-catalog.js';
 let current=null,generation=0;
 export async function connect(request,sendHttp){
  dispose();let previewFrame;const send=typeof sendHttp==='function'?sendHttp:Object.assign(req=>sendHttp.invokeMethodAsync('SendHttp',req),{cancel:id=>sendHttp.invokeMethodAsync('CancelHttp',id),begin:req=>sendHttp.invokeMethodAsync('BeginHttpStream',req),read:(id,size)=>sendHttp.invokeMethodAsync('ReadHttpStream',id,size)});const expected=generation,origin=targetOrigin(request.origin),fetcher=nativeFetcher(origin,send),next=createBrowserTools({origin,fetcher,references:{screen:layout,style:styles},example,getPreviewFrame:(args,signal)=>previewFrame?.available?previewFrame.read(args,signal):undefined});
@@ -21,7 +22,7 @@ export async function connect(request,sendHttp){
  const socket=device?.native_view_ws===true&&packets===2&&typeof sendHttp!=='function'?socketFrameFetcher(sendHttp):null;
  const closeSocket=socket?()=>sendHttp.invokeMethodAsync('AbortFrameSocket',0):null;
  current={browser:next,fetcher,origin,packets,socket,closeSocket,supports:device?.native_view===true,wsOnly:device?.native_view_ws_only===true,refreshInterval,setPreviewFrame:source=>{previewFrame=source;}};
- return result;
+ return {...result,editorProperties:designerPropertyCatalog(result.capabilities)};
 }
 export async function connectUsb(bridge) {
  dispose();

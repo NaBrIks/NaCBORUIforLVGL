@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MIT
+   Copyright (c) 2026 Oleg Kozhevnikov */
+[hidden] { display: none !important; }
+.workspace-main, .manual-editor-pane, .editor-document-host { min-width: 0; min-height: 0; height: 100%; }
+.workspace-main > .chat-pane { height: 100%; }
+.manual-editor-pane { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); }
+.editor-document-host { flex: 1; overflow: hidden; }
+.workspace-mode, .editor-project-toolbar, .editor-project-actions { display: flex; gap: 3px; align-items: center; }
+.workspace-mode button, .mobile-workspace-tabs button, .editor-project-toolbar button, .editor-project-actions button { background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 3px 6px; border-radius: 0; cursor: pointer; white-space: nowrap; }
+.workspace-mode [aria-pressed=true], .mobile-workspace-tabs [aria-pressed=true], .editor-project-toolbar [aria-pressed=true] { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.editor-project-toolbar { min-height: 32px; flex: none; padding: 2px 4px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.editor-operation-state { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-operation-details { position: relative; }
+.editor-operation-details summary { cursor: pointer; list-style: none; }
+.editor-operation-details pre { position: absolute; right: 0; top: 20px; z-index: 25; width: min(440px, 80vw); max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--line); padding: 6px; white-space: pre-wrap; }
+.editor-project-page { padding: 6px; overflow: auto; }
+.editor-project-summary { margin-top: 6px; border-collapse: collapse; width: 100%; font-size: 13px; }
+.editor-project-summary th, .editor-project-summary td { padding: 3px; text-align: left; border-bottom: 1px solid var(--line); }
+.editor-project-summary th { width: 120px; }
+.mobile-workspace-tabs { display: none; }
+.binding-catalog tr[draggable=true] { cursor: grab; user-select: none; }
+.binding-catalog .binding-pick { min-width: 22px; }
+.binding-catalog .binding-pick[aria-pressed=true] { color: var(--accent); text-decoration: underline; }
+.editor-mode { padding: 4px; }
+.editor-mode .preview-pane { border-radius: 0; }
+.studio-mode { grid-template-columns: minmax(0, 1fr); padding: 3px; }
+.studio-mode .catalog-panel, .studio-mode .editor-tree-pane, .studio-mode .editor-properties-pane { height: 100%; }
+.studio-preview-content, .workspace-chat-content { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.studio-preview-content .preview-stage { height: auto; flex: 1 1 auto; min-height: 0; }
+.studio-preview-content .preview-meta { flex: none; }
+.studio-preview-content > .editor-heading { flex-wrap: wrap; }
+.editor-draft-actions, .editor-operation-state { display: inline-flex; align-items: center; min-width: 0; gap: 4px; }
+.editor-draft-actions { flex-wrap: wrap; }
+.editor-draft-actions button { background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 2px 5px; font-size: 12px; }
+.editor-operation-state { overflow: visible; }
+.studio-dock-body .editor-project-actions { flex-wrap: wrap; }
+@media (max-width: 820px) {
+    .mobile-workspace-tabs { display: flex; gap: 3px; padding: 2px 4px; }
+    .work-area { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: 3px; }
+    .work-area.mobile-work .preview-pane:not(.preview-expanded), .work-area.mobile-preview .workspace-main { display: none; }
+    .work-area.mobile-preview .preview-pane { display: flex; min-height: 0; }
+    .topbar { gap: 4px; padding: 3px 5px; flex-wrap: wrap; }
+    .brand { min-width: 0; font-size: 12px; }
+    .brand-mark { display: none; }
+    .connection-controls { flex: 1; }
+    .connection-button { flex-basis: auto; }
+    .top-actions { gap: 3px; }
+}
+@media (pointer: coarse) {
+    .workspace-mode button, .mobile-workspace-tabs button, .editor-project-toolbar button, .editor-project-actions button { min-height: 38px; }
+}

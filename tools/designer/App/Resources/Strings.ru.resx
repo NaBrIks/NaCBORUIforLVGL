@@ -418,4 +418,158 @@
   <data name="Свернуть панель" xml:space="preserve">
     <value>Свернуть панель</value>
   </data>
+  <data name="Биндинги" xml:space="preserve"><value>Биндинги</value></data>
+  <data name="Группа" xml:space="preserve"><value>Группа</value></data>
+  <data name="Тип" xml:space="preserve"><value>Тип</value></data>
+  <data name="Ед." xml:space="preserve"><value>Ед.</value></data>
+  <data name="Доступ" xml:space="preserve"><value>Доступ</value></data>
+  <data name="Фильтр: {0}" xml:space="preserve"><value>Фильтр: {0}</value></data>
+  <data name="Нет подключения к устройству" xml:space="preserve"><value>Нет подключения к устройству</value></data>
+  <data name="Каталог данных недоступен" xml:space="preserve"><value>Каталог данных недоступен</value></data>
+  <data name="Ошибка обновления каталога" xml:space="preserve"><value>Ошибка обновления каталога</value></data>
+  <data name="Чтение каталога…" xml:space="preserve"><value>Чтение каталога…</value></data>
+  <data name="Записей: {0}" xml:space="preserve"><value>Записей: {0}</value></data>
+  <data name="Без группы" xml:space="preserve"><value>Без группы</value></data>
+  <data name="Действие" xml:space="preserve"><value>Действие</value></data>
+  <data name="Чтение / запись" xml:space="preserve"><value>Чтение / запись</value></data>
+  <data name="Чтение" xml:space="preserve"><value>Чтение</value></data>
+  <data name="Поля источника" xml:space="preserve"><value>Поля источника</value></data>
+  <data name="Поля источника {0}" xml:space="preserve"><value>Поля источника {0}</value></data>
+  <data name="На уровень выше" xml:space="preserve"><value>На уровень выше</value></data>
+  <data name="Путь" xml:space="preserve"><value>Путь</value></data>
+  <data name="Отмена" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Подробности ошибки" xml:space="preserve"><value>Подробности ошибки</value></data>
+  <data name="Применить" xml:space="preserve"><value>Применить</value></data>
+  <data name="Общий формат. Ссылок: {0}" xml:space="preserve"><value>Общий формат. Ссылок: {0}</value></data>
+  <data name="Дерево компонентов" xml:space="preserve"><value>Дерево компонентов</value></data>
+  <data name="Дерево" xml:space="preserve"><value>Дерево</value></data>
+  <data name="Изменить" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Компонент" xml:space="preserve"><value>Компонент</value></data>
+  <data name="Локальный стиль" xml:space="preserve"><value>Локальный стиль</value></data>
+  <data name="Область" xml:space="preserve"><value>Область</value></data>
+  <data name="Общие стили" xml:space="preserve"><value>Общие стили</value></data>
+  <data name="Общие форматы" xml:space="preserve"><value>Общие форматы</value></data>
+  <data name="Представления и условия" xml:space="preserve"><value>Представления и условия</value></data>
+  <data name="Прочитайте проект с устройства" xml:space="preserve"><value>Прочитайте проект с устройства</value></data>
+  <data name="Редактор" xml:space="preserve"><value>Редактор</value></data>
+  <data name="Свойства компонента" xml:space="preserve"><value>Свойства компонента</value></data>
+  <data name="Свойства" xml:space="preserve"><value>Свойства</value></data>
+  <data name="Состояния" xml:space="preserve"><value>Состояния</value></data>
+  <data name="Ссылок" xml:space="preserve"><value>Ссылок</value></data>
+  <data name="Стиль" xml:space="preserve"><value>Стиль</value></data>
+  <data name="Фильтр дерева" xml:space="preserve"><value>Фильтр дерева</value></data>
+  <data name="Формат" xml:space="preserve"><value>Формат</value></data>
+  <data name="Часть" xml:space="preserve"><value>Часть</value></data>
+  <data name="Экран" xml:space="preserve"><value>Экран</value></data>
+  <data name="Аргумент {0}" xml:space="preserve"><value>Аргумент {0}</value></data>
+  <data name="Вид выражения" xml:space="preserve"><value>Вид выражения</value></data>
+  <data name="Вставить биндинг" xml:space="preserve"><value>Вставить биндинг</value></data>
+  <data name="Выражение доступно только для чтения" xml:space="preserve"><value>Выражение доступно только для чтения</value></data>
+  <data name="Если / иначе" xml:space="preserve"><value>Если / иначе</value></data>
+  <data name="Значение" xml:space="preserve"><value>Значение</value></data>
+  <data name="И" xml:space="preserve"><value>И</value></data>
+  <data name="ИЛИ" xml:space="preserve"><value>ИЛИ</value></data>
+  <data name="Источник" xml:space="preserve"><value>Источник</value></data>
+  <data name="НЕ" xml:space="preserve"><value>НЕ</value></data>
+  <data name="Аргумент" xml:space="preserve"><value>Аргумент</value></data>
+  <data name="Максимум" xml:space="preserve"><value>Максимум</value></data>
+  <data name="Минимум" xml:space="preserve"><value>Минимум</value></data>
+  <data name="Нет данных" xml:space="preserve"><value>Нет данных</value></data>
+  <data name="Содержимое" xml:space="preserve"><value>Содержимое</value></data>
+  <data name="Текст" xml:space="preserve"><value>Текст</value></data>
+  <data name="Только чтение" xml:space="preserve"><value>Только чтение</value></data>
+  <data name="Убирать нули" xml:space="preserve"><value>Убирать нули</value></data>
+  <data name="Удалить часть" xml:space="preserve"><value>Удалить часть</value></data>
+  <data name="Число" xml:space="preserve"><value>Число</value></data>
+  <data name="Выбор формата" xml:space="preserve"><value>Выбор формата</value></data>
+  <data name="Источник / выражение" xml:space="preserve"><value>Источник / выражение</value></data>
+  <data name="Назначение" xml:space="preserve"><value>Назначение</value></data>
+  <data name="Свойство" xml:space="preserve"><value>Свойство</value></data>
+  <data name="Фильтр значений" xml:space="preserve"><value>Фильтр значений</value></data>
+  <data name="Фильтр свойств" xml:space="preserve"><value>Фильтр свойств</value></data>
+  <data name="Логическое" xml:space="preserve"><value>Логическое</value></data>
+  <data name="Условие" xml:space="preserve"><value>Условие</value></data>
+  <data name="Тогда" xml:space="preserve"><value>Тогда</value></data>
+  <data name="Иначе" xml:space="preserve"><value>Иначе</value></data>
+  <data name="Масштаб" xml:space="preserve"><value>Масштаб</value></data>
+  <data name="Смещение" xml:space="preserve"><value>Смещение</value></data>
+  <data name="Знаки" xml:space="preserve"><value>Знаки</value></data>
+  <data name="Шаг" xml:space="preserve"><value>Шаг</value></data>
+  <data name="Рабочий режим" xml:space="preserve"><value>Рабочий режим</value></data>
+  <data name="Рабочая панель" xml:space="preserve"><value>Рабочая панель</value></data>
+  <data name="Проект" xml:space="preserve"><value>Проект</value></data>
+  <data name="Проверить" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Предпросмотр" xml:space="preserve"><value>Предпросмотр</value></data>
+  <data name="Выполняется…" xml:space="preserve"><value>Выполняется…</value></data>
+  <data name="Изменено" xml:space="preserve"><value>Изменено</value></data>
+  <data name="Прочитать проект" xml:space="preserve"><value>Прочитать проект</value></data>
+  <data name="Сохранить на устройстве" xml:space="preserve"><value>Сохранить на устройстве</value></data>
+  <data name="Состояние" xml:space="preserve"><value>Состояние</value></data>
+  <data name="Проект не прочитан" xml:space="preserve"><value>Проект не прочитан</value></data>
+  <data name="Прочитайте проект текущего подключения" xml:space="preserve"><value>Прочитайте проект текущего подключения</value></data>
+  <data name="Подключение изменилось" xml:space="preserve"><value>Подключение изменилось</value></data>
+  <data name="Проект прочитан" xml:space="preserve"><value>Проект прочитан</value></data>
+  <data name="Проверка пройдена" xml:space="preserve"><value>Проверка пройдена</value></data>
+  <data name="Предпросмотр обновлён" xml:space="preserve"><value>Предпросмотр обновлён</value></data>
+  <data name="Выбрать источник {0}" xml:space="preserve"><value>Выбрать источник {0}</value></data>
+  <data name="Индекс" xml:space="preserve"><value>Индекс</value></data>
+  <data name="Поле" xml:space="preserve"><value>Поле</value></data>
+  <data name="Закрепить панель" xml:space="preserve"><value>Закрепить панель</value></data>
+  <data name="Слева" xml:space="preserve"><value>Слева</value></data>
+  <data name="Справа" xml:space="preserve"><value>Справа</value></data>
+  <data name="Снизу" xml:space="preserve"><value>Снизу</value></data>
+  <data name="Размер панели" xml:space="preserve"><value>Размер панели</value></data>
+  <data name="Поиск свойства" xml:space="preserve"><value>Поиск свойства</value></data>
+  <data name="Только заданные" xml:space="preserve"><value>Только заданные</value></data>
+  <data name="Другие свойства" xml:space="preserve"><value>Другие свойства</value></data>
+  <data name="Положение" xml:space="preserve"><value>Положение</value></data>
+  <data name="Размер" xml:space="preserve"><value>Размер</value></data>
+  <data name="Сдвиг" xml:space="preserve"><value>Сдвиг</value></data>
+  <data name="Опорная точка" xml:space="preserve"><value>Опорная точка</value></data>
+  <data name="Наклон" xml:space="preserve"><value>Наклон</value></data>
+  <data name="Отступ" xml:space="preserve"><value>Отступ</value></data>
+  <data name="Позиция ячейки" xml:space="preserve"><value>Позиция ячейки</value></data>
+  <data name="Размер ячейки" xml:space="preserve"><value>Размер ячейки</value></data>
+  <data name="Выравнивание" xml:space="preserve"><value>Выравнивание</value></data>
+  <data name="Верх" xml:space="preserve"><value>Верх</value></data>
+  <data name="Право" xml:space="preserve"><value>Право</value></data>
+  <data name="Низ" xml:space="preserve"><value>Низ</value></data>
+  <data name="Лево" xml:space="preserve"><value>Лево</value></data>
+  <data name="Столбец" xml:space="preserve"><value>Столбец</value></data>
+  <data name="Строка" xml:space="preserve"><value>Строка</value></data>
+  <data name="Снять значение {0}" xml:space="preserve"><value>Снять значение {0}</value></data>
+  <data name="Ширина" xml:space="preserve"><value>Ширина</value></data>
+  <data name="Высота" xml:space="preserve"><value>Высота</value></data>
+  <data name="Координата X" xml:space="preserve"><value>Координата X</value></data>
+  <data name="Координата Y" xml:space="preserve"><value>Координата Y</value></data>
+  <data name="Толщина границы" xml:space="preserve"><value>Толщина границы</value></data>
+  <data name="Граница" xml:space="preserve"><value>Граница</value></data>
+  <data name="Шрифт" xml:space="preserve"><value>Шрифт</value></data>
+  <data name="Радиус углов" xml:space="preserve"><value>Радиус углов</value></data>
+  <data name="Размеры" xml:space="preserve"><value>Размеры</value></data>
+  <data name="Трансформация" xml:space="preserve"><value>Трансформация</value></data>
+  <data name="Внутренние отступы" xml:space="preserve"><value>Внутренние отступы</value></data>
+  <data name="Внешние отступы" xml:space="preserve"><value>Внешние отступы</value></data>
+  <data name="Фоновое изображение" xml:space="preserve"><value>Фоновое изображение</value></data>
+  <data name="Внешний контур" xml:space="preserve"><value>Внешний контур</value></data>
+  <data name="Тень" xml:space="preserve"><value>Тень</value></data>
+  <data name="Изображение" xml:space="preserve"><value>Изображение</value></data>
+  <data name="Линия" xml:space="preserve"><value>Линия</value></data>
+  <data name="Дуга" xml:space="preserve"><value>Дуга</value></data>
+  <data name="Общие эффекты" xml:space="preserve"><value>Общие эффекты</value></data>
+  <data name="Анимация" xml:space="preserve"><value>Анимация</value></data>
+  <data name="Компоновка и ввод" xml:space="preserve"><value>Компоновка и ввод</value></data>
+  <data name="Геометрия" xml:space="preserve"><value>Геометрия</value></data>
+  <data name="Оформление" xml:space="preserve"><value>Оформление</value></data>
+  <data name="Графика и текст" xml:space="preserve"><value>Графика и текст</value></data>
+  <data name="Эффекты и анимация" xml:space="preserve"><value>Эффекты и анимация</value></data>
+  <data name="Компоновка" xml:space="preserve"><value>Компоновка</value></data>
+  <data name="Да" xml:space="preserve"><value>Да</value></data>
+  <data name="Нет" xml:space="preserve"><value>Нет</value></data>
+  <data name="LV_LAYOUT_GRID" xml:space="preserve"><value>Grid</value></data>
+  <data name="LV_LAYOUT_FLEX" xml:space="preserve"><value>Flex</value></data>
+  <data name="LV_LAYOUT_NONE" xml:space="preserve"><value>Без компоновки</value></data>
+  <data name="К редактору" xml:space="preserve"><value>К редактору</value></data>
+  <data name="Проверить черновик" xml:space="preserve"><value>Проверить черновик</value></data>
+  <data name="Показать черновик" xml:space="preserve"><value>Показать черновик</value></data>
 </root>

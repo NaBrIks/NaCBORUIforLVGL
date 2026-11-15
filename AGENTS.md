@@ -1,5 +1,11 @@
 # NaCBORUIforLVGL: agent entry point
 
+- Owner baseline 2026-11-15: maintained .NET tools, libraries, Windows/Android
+  Designer, demos and tests target .NET 11. New .NET projects use .NET 11.
+  Keep existing external dependency ownership; do not retarget sibling sources
+  implicitly. Designer manual editing and shared drag/drop boundaries are in
+  tools/designer/App/AGENTS.md and the linked workspace plan.
+
 - Publish English documentation as `name.md` and the corresponding Russian version as `name.ru.md`. Keep the same stem in both languages and update links when renaming documents.
 
 - Owner formatting decision 2026-10-30: maintained C/C++ uses the unchanged

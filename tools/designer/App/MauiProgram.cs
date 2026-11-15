@@ -15,6 +15,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<DesignerSettingsStore>();
         builder.Services.AddScoped<IDesignerDirectBridge, BrowserToolsBridge>();
         builder.Services.AddScoped<DesignerSessionAdapter>();
+        builder.Services.AddScoped<NaCBORUI.Designer.App.Interaction.DesignerDragRegistry>();
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
         builder.Logging.AddDebug();

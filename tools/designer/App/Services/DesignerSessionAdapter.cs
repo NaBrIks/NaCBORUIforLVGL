@@ -116,7 +116,7 @@ public sealed record DesignerUiMessage(string Role, string Text, string? Reasoni
 public sealed record DesignerUiLog(DateTimeOffset At, string Kind, string Text);
 public sealed record DesignerUiAttachment(string Name, string MimeType, string? PreviewDataUrl, string? TextContent);
 
-public sealed class DesignerSessionAdapter : IAsyncDisposable
+public sealed partial class DesignerSessionAdapter : IAsyncDisposable
 {
     private readonly DesignerSettingsStore _settingsStore;
     private readonly UiText _text;
@@ -195,6 +195,19 @@ public sealed class DesignerSessionAdapter : IAsyncDisposable
 
     public bool IsInitialized => _session is not null;
     public bool IsConnected => _session?.IsConnected == true && !_needsReconnect;
+    public bool DataCatalogAvailable => IsConnected && _session?.SupportsDataCatalog == true;
+
+    public Task<DesignerDataCatalog?> ReadDataCatalogAsync(long? revision, CancellationToken token)
+    {
+        var session = _session ?? throw new InvalidOperationException("Designer target is not connected.");
+        return Task.Run(() => session.ReadDataCatalogAsync(revision, token), token);
+    }
+
+    public Task<IReadOnlyList<DesignerDataField>> ReadDataFieldsAsync(string name, string path, long revision, CancellationToken token)
+    {
+        var session = _session ?? throw new InvalidOperationException("Designer target is not connected.");
+        return Task.Run(() => session.ReadDataFieldsAsync(name, path, revision, token), token);
+    }
     public bool NeedsReconnect => _needsReconnect;
     public string? ConnectedProfileName => _session?.IsConnected == true && !_needsReconnect ? Settings.SelectedConnection?.Name : null;
     public bool SupportsPreviewPointer => _session?.SupportsViewInput == true;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 using System.Text.Json;
+using NaCBORUI.Designer.Core.Editing;
 using SPLA.Agent;
 using SPLA.Domain.Interfaces;
 using SPLA.Domain.Models;
@@ -57,6 +58,7 @@ internal sealed class DirectDesignerToolHost : IDesignerToolHost, IAsyncDisposab
     public bool SupportsFrameWebSocket { get; private set; }
     public bool RequiresFrameWebSocket { get; private set; }
     public (int Width, int Height) DisplaySize { get; private set; }
+    public DesignerPropertyCatalog EditorProperties { get; private set; } = DesignerPropertyCatalog.Empty;
 
     internal static (int Width, int Height) ReadDisplaySize(JsonElement metadata)
     {
@@ -92,6 +94,8 @@ internal sealed class DirectDesignerToolHost : IDesignerToolHost, IAsyncDisposab
         else { SupportsNativeView = false; SupportsFramePackets = false; SupportsFrameWebSocket = false; }
 
         DisplaySize = root.TryGetProperty("capabilities", out var capabilities) ? ReadDisplaySize(capabilities) : default;
+        EditorProperties = root.TryGetProperty("editorProperties", out var editorProperties)
+            ? DesignerPropertyCatalog.FromBridge(editorProperties) : DesignerPropertyCatalog.Empty;
         var next = new Dictionary<string, (string, ToolDefinition)>(StringComparer.Ordinal);
         foreach (var item in tools.EnumerateArray())
         {
@@ -197,6 +201,7 @@ internal sealed class DirectDesignerToolHost : IDesignerToolHost, IAsyncDisposab
     public async ValueTask DisposeAsync()
     {
         IsConnected = false;
+        EditorProperties = DesignerPropertyCatalog.Empty;
         Volatile.Write(ref _tools, new Dictionary<string, (string, ToolDefinition)>(StringComparer.Ordinal));
         await _bridge.DisconnectAsync();
     }

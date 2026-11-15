@@ -1,0 +1,44 @@
+@* SPDX-License-Identifier: MIT
+Copyright (c) 2026 Oleg Kozhevnikov *@
+@inject UiText T
+<div class="editor-fields">
+    <label>@T["Тип"]</label>
+    <select value="@Kind" @onchange="ChangeKind" disabled="@FixedType">
+        <option value="text">@T["Текст"]</option><option value="number">@T["Число"]</option>
+        <option value="bool">@T["Логическое"]</option><option value="null">null</option>
+    </select>
+    @if (Kind != "null")
+    {
+        <label>@T["Значение"]</label>
+        @if (Kind == "bool")
+        {
+            <select value="@Text" @onchange="ChangeText"><option value="true">true</option><option value="false">false</option></select>
+        }
+        else
+        {
+            <input value="@Text" @oninput="ChangeText" aria-invalid="@Invalid" inputmode="@(Kind == "number" ? "decimal" : "text")" />
+        }
+    }
+</div>
+@code {
+    [Parameter] public JsonNode? Value { get; set; }
+    [Parameter] public bool FixedType { get; set; }
+    [Parameter] public EventCallback<JsonNode?> ValueChanged { get; set; }
+    [Parameter] public EventCallback<bool> ValidChanged { get; set; }
+    private string Kind = "text", Text = "";
+    private bool Invalid;
+    protected override void OnInitialized() { Kind = EditorJson.Kind(Value); Text = EditorJson.Text(Value); }
+    private async Task ChangeKind(ChangeEventArgs e)
+    {
+        Kind = e.Value?.ToString() ?? "text";
+        Text = Kind switch { "number" => "0", "bool" => "false", "null" => "null", _ => "" };
+        await Publish();
+    }
+    private async Task ChangeText(ChangeEventArgs e) { Text = e.Value?.ToString() ?? ""; await Publish(); }
+    private async Task Publish()
+    {
+        try { var value = EditorJson.Scalar(Kind, Text); Invalid = false; await ValueChanged.InvokeAsync(value); }
+        catch (Exception e) when (e is FormatException or JsonException) { Invalid = true; }
+        await ValidChanged.InvokeAsync(!Invalid);
+    }
+}

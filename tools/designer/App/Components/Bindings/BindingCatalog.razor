@@ -1,0 +1,240 @@
+@using NaCBORUI.Designer.Core
+@inject DesignerSessionAdapter Session
+@inject UiText T
+@inject DesignerDragRegistry Drag
+@implements IDisposable
+
+<div class="catalog-toolbar">
+    <span role="status" title="@Error">@Status</span>
+</div>
+<div class="catalog-scroll">
+    <table class="binding-catalog">
+        <colgroup><col style="width:24px" /><col style="width:22%" /><col style="width:32%" /><col style="width:13%" /><col style="width:10%" /><col /></colgroup>
+        <thead>
+            <tr>
+                <td></td>
+                @for (var i = 0; i < Columns.Length; i++)
+                {
+                    var column = i;
+                    <th scope="col" aria-sort="@(SortColumn == column ? (Descending ? "descending" : "ascending") : "none")">
+                        <button type="button" @onclick="() => Sort(column)">@T[Columns[i]] @(SortColumn == column ? (Descending ? "↓" : "↑") : "")</button>
+                    </th>
+                }
+            </tr>
+            <tr>
+                <td></td>
+                @for (var i = 0; i < Columns.Length; i++)
+                {
+                    var column = i;
+                    <td><input type="search" aria-label="@T.Format("Фильтр: {0}", T[Columns[i]])" @bind="Filters[column]" @bind:event="oninput" /></td>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in VisibleRows())
+            {
+                <tr @key="(row.IsAction, row.Name)" data-designer-drag="binding" draggable="@(row.IsAction ? "false" : "true")" @ondragstart="() => BeginBinding(row.Name, string.Empty, row.Type)">
+                    <td>
+                        @if (!row.IsAction && IsStructured(row.Type))
+                        {
+                            <button type="button" title="@T["Поля источника"]" aria-label="@T.Format("Поля источника {0}", row.Name)" @onclick="() => OpenFields(row.Name, string.Empty)">ⓘ</button>
+                        }
+                    </td>
+                    <td title="@Cell(row, 0)">@Cell(row, 0)</td>
+                    <td title="@Describe(row)">
+                        @if (!row.IsAction)
+                        {
+                            <button type="button" class="binding-pick" data-designer-drag-select aria-label="@T.Format("Выбрать источник {0}", row.Name)" aria-pressed="@(Drag.Pending?.Source == row.Name && Drag.Pending?.Path == string.Empty)" @onclick="() => BeginBinding(row.Name, string.Empty, row.Type)">↗</button>
+                        }
+                        <code>@row.Name</code>
+                    </td>
+                    <td title="@row.Type">@row.Type</td>
+                    <td title="@row.Unit">@row.Unit</td>
+                    <td title="@Cell(row, 4)">@Cell(row, 4)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (FieldSource is { } source)
+{
+    <div class="settings-scrim" @onclick="CloseFields">
+        <section class="settings-panel catalog-details" role="dialog" aria-modal="true" aria-label="@T["Поля источника"]" @onclick:stopPropagation="true">
+            <header class="settings-head">
+                <code>@source</code>
+                <button type="button" class="icon-button" aria-label="@T["Закрыть"]" @onclick="CloseFields">×</button>
+            </header>
+            <div class="catalog-toolbar">
+                @if (FieldPath.Length > 0)
+                {
+                    <button type="button" aria-label="@T["На уровень выше"]" @onclick="() => OpenFields(source, FieldPath[..FieldPath.LastIndexOf('/')])">↑</button>
+                    <code>@FieldPath</code>
+                }
+                <span role="status" title="@FieldError">@(FieldError is not null ? T["Ошибка обновления каталога"] :
+                    Fields is null ? T["Чтение каталога…"] : T.Format("Записей: {0}", Fields.Count))</span>
+            </div>
+            <div class="catalog-scroll">
+                <table class="binding-catalog binding-fields">
+                    <thead><tr><th scope="col">@T["Путь"]</th><th scope="col">@T["Тип"]</th><th scope="col">@T["Ед."]</th></tr></thead>
+                    <tbody>
+                        @foreach (var field in Fields ?? [])
+                        {
+                            <tr @key="field.Path" data-designer-drag="binding" draggable="true" @ondragstart="() => BeginBinding(source, field.Path, field.Type)">
+                                <td title="@field.Description">
+                                    <button type="button" class="binding-pick" data-designer-drag-select aria-label="@T.Format("Выбрать источник {0}", source + field.Path)" @onclick="() => SelectField(source, field.Path, field.Type)">↗</button>
+                                    @if (IsStructured(field.Type))
+                                    {
+                                        <button type="button" @onclick="() => OpenFields(source, field.Path)"><code>@field.Path</code> ›</button>
+                                    }
+                                    else { <code>@field.Path</code> }
+                                </td>
+                                <td>@field.Type</td>
+                                <td>@field.Unit</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    private static readonly string[] Columns = ["Группа", "Имя", "Тип", "Ед.", "Доступ"];
+    private readonly string[] Filters = ["", "", "", "", ""];
+    private readonly CancellationTokenSource Lifetime = new();
+    private DesignerDataCatalog? Catalog;
+    private string? Error;
+    private int SortColumn;
+    private bool Descending;
+    private string? FieldSource, FieldError;
+    private string FieldPath = string.Empty;
+    private IReadOnlyList<DesignerDataField>? Fields;
+    private int FieldsRequest;
+
+    private static bool IsStructured(string type) => type is "object" or "array";
+
+    private async Task OpenFields(string name, string path)
+    {
+        if (Catalog is null) return;
+        var revision = Catalog.Revision;
+        var connection = Session.PreviewPointerConnectionId;
+        var request = ++FieldsRequest;
+        FieldSource = name;
+        FieldPath = path;
+        Fields = null;
+        FieldError = null;
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(Lifetime.Token);
+        deadline.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            var fields = await Session.ReadDataFieldsAsync(name, path, revision, deadline.Token);
+            if (request == FieldsRequest && Catalog?.Revision == revision && connection == Session.PreviewPointerConnectionId)
+            {
+                Fields = fields;
+                Drag.SetFields(name, fields, connection, revision);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (request == FieldsRequest) FieldError = ex.Message;
+        }
+    }
+
+    private void CloseFields()
+    {
+        FieldsRequest++;
+        FieldSource = null;
+    }
+
+    private string Status => !Session.IsConnected ? T["Нет подключения к устройству"] :
+        !Session.DataCatalogAvailable ? T["Каталог данных недоступен"] :
+        Error is not null ? T["Ошибка обновления каталога"] :
+        Catalog is null ? T["Чтение каталога…"] : T.Format("Записей: {0}", Catalog.Entries.Count);
+
+    protected override void OnInitialized()
+    {
+        Drag.Changed += DragChanged;
+        _ = WatchAsync(Lifetime.Token);
+    }
+    private void DragChanged() => _ = InvokeAsync(StateHasChanged);
+    private void BeginBinding(string source, string path, string type)
+    {
+        if (Catalog is not null) Drag.BeginBinding(source, path, type, Session.PreviewPointerConnectionId, Catalog.Revision);
+    }
+    private void SelectField(string source, string path, string type)
+    {
+        BeginBinding(source, path, type);
+        CloseFields();
+    }
+
+    private async Task WatchAsync(CancellationToken token)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            do
+            {
+                if (!Session.DataCatalogAvailable) continue;
+                try
+                {
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    deadline.CancelAfter(TimeSpan.FromSeconds(10));
+                    var update = await Session.ReadDataCatalogAsync(Catalog?.Revision, deadline.Token);
+                    if (token.IsCancellationRequested) return;
+                    if (update is null && Error is null) continue;
+                    Catalog = update ?? Catalog;
+                    if (Catalog is not null) Drag.SetCatalog(Session.PreviewPointerConnectionId, Catalog);
+                    if (update is not null && FieldSource is not null &&
+                        !update.Entries.Any(row => !row.IsAction && row.Name == FieldSource)) CloseFields();
+                    Error = null;
+                }
+                catch (Exception ex) when (!token.IsCancellationRequested)
+                {
+                    if (Error == ex.Message) continue;
+                    Error = ex.Message;
+                }
+                StateHasChanged();
+            }
+            while (await timer.WaitForNextTickAsync(token));
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception) when (token.IsCancellationRequested) { }
+    }
+
+    private string Cell(DesignerDataEntry row, int column) => column switch
+    {
+        0 => row.Group.Length == 0 ? T["Без группы"] : row.Group,
+        1 => row.Name,
+        2 => row.Type,
+        3 => row.Unit,
+        _ => row.IsAction ? T["Действие"] : row.Writable ? T["Чтение / запись"] : T["Чтение"]
+    };
+
+    private static string Describe(DesignerDataEntry row) =>
+        string.Join(" — ", new[] { row.Name, row.Title, row.Description }.Where(value => value.Length > 0));
+
+    private IEnumerable<DesignerDataEntry> VisibleRows()
+    {
+        var rows = (Catalog?.Entries ?? []).Where(row => Filters.Select((filter, column) =>
+            Cell(row, column).Contains(filter.Trim(), StringComparison.CurrentCultureIgnoreCase)).All(match => match));
+        var ordered = Descending
+            ? rows.OrderByDescending(row => Cell(row, SortColumn), StringComparer.CurrentCultureIgnoreCase)
+            : rows.OrderBy(row => Cell(row, SortColumn), StringComparer.CurrentCultureIgnoreCase);
+        return ordered.ThenBy(row => row.Name, StringComparer.Ordinal).ThenBy(row => row.IsAction);
+    }
+
+    private void Sort(int column)
+    {
+        Descending = SortColumn == column && !Descending;
+        SortColumn = column;
+    }
+
+    public void Dispose()
+    {
+        Drag.Changed -= DragChanged;
+        CloseFields();
+        Lifetime.Cancel();
+        Lifetime.Dispose();
+    }
+}

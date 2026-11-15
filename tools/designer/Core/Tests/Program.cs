@@ -81,6 +81,7 @@ await CheckLatestOnlyPreviewWorkerAsync();
 await CheckLayoutDebugAckDuringBlockedPreviewAsync();
 await CheckDeviceRestartStopsTurnAsync();
 CheckConnectionProfiles();
+await EditingTests.RunAsync();
 var rendered = NaCBORUI.Designer.App.Services.MarkdownRenderer.ToSafeHtml("**Ready**\n\n`code`");
 Check(rendered.Contains("<strong>Ready</strong>") && rendered.Contains("<code>code</code>"), "Chat renders normal Markdown");
 var unsafeMarkup = NaCBORUI.Designer.App.Services.MarkdownRenderer.ToSafeHtml("<svg onload=alert(1)>\n\n[link](javascript:alert(1))\n\n[link](https://example.test){onclick=alert(1)}");
@@ -321,6 +322,22 @@ static async Task CheckDirectTargetAsync()
     Check(debug is { Levels.Length: 1, MaxDepth: 1 } && bridge.Calls.TakeLast(2).Select(call => call.Name)
         .SequenceEqual(["get_data_catalog", "get_data"]),
         "Direct API retains the optional layout-debug data tools");
+    bridge.CatalogRevision = 1;
+    var catalog = await session.ReadDataCatalogAsync(null, default);
+    Check(catalog is { Revision: 1 } && catalog.Entries.Select(entry => entry.Name)
+        .SequenceEqual(["demo.old", "demo.measurement", "demo.reset"]) && catalog.Entries[1].Group == "Demo",
+        "Bindings catalog combines paged sources, groups and actions");
+    var calls = bridge.Calls.Count;
+    Check(await session.ReadDataCatalogAsync(1, default) is null && bridge.Calls.Count == calls + 1,
+        "Unchanged catalog checks only its revision");
+    bridge.CatalogRevision = 2;
+    catalog = await session.ReadDataCatalogAsync(1, default);
+    Check(catalog is { Revision: 2 } && catalog.Entries.All(entry => entry.Name != "demo.old") &&
+        catalog.Entries.Any(entry => entry.Name == "demo.new"),
+        "New revision replaces the previous catalog including removed sources");
+    var fields = await session.ReadDataFieldsAsync("demo.measurement", "", 2, default);
+    Check(fields is [{ Path: "/pressure", Type: "number", Unit: "Pa" }],
+        "Structured source paths use the target's field catalog");
     await session.SetLayoutDebugAsync(debug!);
     Check(bridge.Calls.Last().Name == "invoke_action", "Direct API sends layout-debug settings through the advertised action");
     await session.SendViewInputAsync(37, 24, true);
@@ -628,6 +645,7 @@ sealed class TranscriptHandler : HttpMessageHandler
 
 sealed class FixtureDirectBridge : IDesignerDirectBridge
 {
+    public int CatalogRevision { get; set; }
     public bool RestartedReceipt { get; set; }
     public string? Origin { get; private set; }
     public List<(string Name, string Arguments)> Calls { get; } = [];
@@ -658,6 +676,24 @@ sealed class FixtureDirectBridge : IDesignerDirectBridge
         Calls.Add((name, argumentsJson));
         if (RestartedReceipt)
             return """{"content":[{"type":"text","text":"{\"state\":\"interrupted\",\"deviceRestarted\":true}"}]}""";
+        if (name == "get_data_catalog" && CatalogRevision > 0)
+        {
+            using var query = JsonDocument.Parse(argumentsJson);
+            var root = query.RootElement;
+            var offset = root.GetProperty("offset").GetInt32();
+            var kind = root.GetProperty("kind").GetString();
+            object item = kind switch
+            {
+                "groups" => new { name = "demo", title = "Demo" },
+                "sources" when offset == 0 => new { name = CatalogRevision == 1 ? "demo.old" : "demo.new", group = "demo", type = "number" },
+                "sources" => new { name = "demo.measurement", group = "demo", type = "object" },
+                "fields" => new { path = "/pressure", type = "number", unit = "Pa" },
+                _ => new { name = "demo.reset", group = "demo", type = "null" }
+            };
+            int? nextOffset = kind == "sources" && offset == 0 ? 1 : null;
+            var page = JsonSerializer.Serialize(new { catalogRevision = CatalogRevision, offset, nextOffset, items = new[] { item } });
+            return JsonSerializer.Serialize(new { content = new[] { new { type = "text", text = page } } });
+        }
         return name switch
         {
             "get_display_frame" => """{"content":[{"type":"text","text":"{\"width\":1,\"height\":1}"},{"type":"image","mimeType":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a9kAAAAASUVORK5CYII="}]}""",

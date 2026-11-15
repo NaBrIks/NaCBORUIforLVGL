@@ -1,0 +1,179 @@
+@* SPDX-License-Identifier: MIT
+Copyright (c) 2026 Oleg Kozhevnikov *@
+@inject UiText T
+@if (StudioMode)
+{
+    <StudioDock Center="StudioPreview" Panels="DockPanels" CenterVisibleChanged="StudioCenterVisibleChanged" />
+}
+else if (Document is null)
+{
+    <p class="editor-empty">@T["Прочитайте проект с устройства"]</p>
+}
+else
+{
+    <div class="editor-workspace" data-mobile-pane="@MobilePane">
+        <nav class="editor-mobile-tabs" aria-label="@T["Редактор"]"><button type="button" @onclick='() => MobilePane = "tree"'>@T["Дерево"]</button><button type="button" @onclick='() => MobilePane = "properties"'>@T["Свойства"]</button></nav>
+        @TreePane
+        @PropertiesPane
+    </div>
+}
+
+@code {
+    private RenderFragment TreePane => @<section class="editor-tree-pane editor-controls">
+        @if (Document is null)
+        {
+            <p class="editor-empty">@T["Прочитайте проект с устройства"]</p>
+        }
+        else
+        {
+            <header class="editor-heading"><strong>@T["Дерево"]</strong><select aria-label="@T["Экран"]" value="@Screen" @onchange="ChangeScreen">@foreach (var screen in Document.Screens) { <option value="@screen.Name">@screen.Title</option> }</select></header>
+            <div class="editor-tree-filter"><input type="search" aria-label="@T["Фильтр дерева"]" @bind="TreeFilter" @bind:event="oninput" /></div>
+            <div class="editor-scroll" tabindex="0" aria-label="@T["Дерево компонентов"]">
+                <table class="editor-table editor-tree"><thead><tr><th>@T["Компонент"]</th><th>@T["Тип"]</th></tr></thead><tbody>
+                @foreach (var node in Tree.Where(x => x.Label.Contains(TreeFilter, StringComparison.OrdinalIgnoreCase) || x.Type.Contains(TreeFilter, StringComparison.OrdinalIgnoreCase)))
+                {
+                    <tr @key="node.Path" class="@(SelectedPath == node.Path ? "selected" : "")"><td><button type="button" title="@node.Id" style="--tree-depth:@node.Depth" @onclick="() => SelectNode(node.Path)">@node.Label</button></td><td>@node.Type</td></tr>
+                }
+                </tbody></table>
+            </div>
+        }
+    </section>;
+
+    private RenderFragment PropertiesPane => @<section class="editor-properties-pane editor-controls">
+            <header class="editor-heading"><strong>@T["Свойства"]</strong><span>@SelectedType</span><nav class="editor-inspector-tabs"><button type="button" aria-pressed="@(!ShowFormats)" @onclick="() => ShowFormats = false">@T["Компонент"]</button><button type="button" aria-pressed="@ShowFormats" @onclick="() => ShowFormats = true">@T["Общие форматы"]</button></nav></header>
+            <div class="editor-scroll" tabindex="0" aria-label="@T["Свойства компонента"]">
+            @if (ShowFormats)
+            {
+                <table class="editor-table"><thead><tr><th></th><th>@T["Область"]</th><th><button type="button" @onclick="() => FormatDescending = !FormatDescending">@T["Формат"] @(FormatDescending ? "↓" : "↑")</button></th><th>@T["Ссылок"]</th></tr>
+                <tr><td></td><td><input type="search" aria-label="@T["Область"]" @bind="FormatScopeFilter" @bind:event="oninput" /></td><td><input type="search" aria-label="@T["Формат"]" @bind="FormatNameFilter" @bind:event="oninput" /></td><td></td></tr></thead><tbody>
+                @foreach (var format in Formats)
+                {
+                    <tr><td><button type="button" class="icon-button" aria-label="@T["Изменить"]" @onclick="() => EditFormat(format)">✎</button></td><td>@format.Scope</td><td>@format.Name</td><td class="editor-number">@ReferenceCount(format.Reference)</td></tr>
+                }
+                </tbody></table>
+            }
+            else if (Selected is JsonObject selected)
+            {
+                @if (UseStudioProperties)
+                {
+                    <StudioProperties Document="Document" Screen="@Screen" SelectedPath="@SelectedPath" Catalog="Catalog" OnChanged="OnChanged" />
+                }
+                else
+                {
+                    <h3 class="editor-subheading">@T["Свойства"]</h3>
+                    <PropertyTable Values='@(selected["props"] as JsonObject)' Path="@(SelectedPath + "/props")" OnEdit="OpenEdit" />
+                }
+                @if (selected["presentations"] is JsonArray presentations)
+                {
+                    <h3 class="editor-subheading">@T["Представления и условия"]</h3>
+                    <PresentationInspector Rules="presentations" Path="@(SelectedPath + "/presentations")" ConnectionId="@ConnectionId" OnEdit="OpenEdit" OnAssign="Assign" />
+                }
+                @if (!UseStudioProperties && selected["style"] is JsonObject localStyle)
+                {
+                    <h3 class="editor-subheading">@T["Локальный стиль"]</h3><PropertyTable Values="localStyle" Path="@(SelectedPath + "/style")" OnEdit="OpenEdit" />
+                }
+                @if (selected["styles"] is JsonArray styles)
+                {
+                    <h3 class="editor-subheading">@T["Общие стили"]</h3><table class="editor-table"><thead><tr><th>@T["Стиль"]</th><th>@T["Часть"]</th><th>@T["Состояния"]</th></tr></thead><tbody>
+                    @foreach (var style in styles.OfType<JsonObject>()) { <tr><td>@EditorJson.Text(style["ref"])</td><td>@EditorJson.Text(style["part"])</td><td>@EditorJson.Text(style["state"])</td></tr> }
+                    </tbody></table>
+                }
+            }
+            </div>
+    </section>;
+
+    private StudioDockPanel[] DockPanels =>
+        [new("tree", T["Дерево"], StudioDockEdge.Left, TreePane),
+         new("properties", T["Свойства"], StudioDockEdge.Right, PropertiesPane), .. StudioTools];
+}
+@if (Editing is { } edit)
+{
+    <EditorDialog Title="@edit.Title" OnClose="CloseEdit" OnApply="ApplyEdit" Disabled="@(!EditValid)" Error="@EditError">
+        @if (edit.Kind == "scalar") { <ScalarEditor Value="Draft" FixedType="true" ValueChanged="value => Draft = value" ValidChanged="valid => EditValid = valid" /> }
+        else if (edit.Kind == "format")
+        {
+            <p class="editor-shared-note">@T.Format("Общий формат. Ссылок: {0}", ReferenceCount(EditingReference))</p>
+            <FormatEditor Value="Draft!.AsObject()" ValueChanged="value => Draft = value" ValidChanged="valid => EditValid = valid" />
+        }
+        else { <ExpressionEditor Value="Draft" ValueChanged="value => Draft = value" ConnectionId="@ConnectionId" FormatReferences="@(edit.Kind == "format-expression" ? FormatReferences : Array.Empty<string>())" ValidChanged="valid => EditValid = valid" /> }
+    </EditorDialog>
+}
+
+@code {
+    [Parameter] public DesignerProjectDocument? Document { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback<string> OnScreenChanged { get; set; }
+    [Parameter] public string ConnectionId { get; set; } = "";
+    [Parameter] public bool StudioMode { get; set; }
+    [Parameter] public DesignerPropertyCatalog Catalog { get; set; } = DesignerPropertyCatalog.Empty;
+    [Parameter] public RenderFragment? StudioPreview { get; set; }
+    [Parameter] public IReadOnlyList<StudioDockPanel> StudioTools { get; set; } = [];
+    [Parameter] public EventCallback<bool> StudioCenterVisibleChanged { get; set; }
+    private DesignerProjectDocument? PreviousDocument;
+    private string Screen = "", SelectedPath = "", TreeFilter = "", MobilePane = "tree";
+    private bool ShowFormats;
+    private bool UseStudioProperties => StudioMode && Catalog.StyleGroups.Count > 0;
+    private string FormatScopeFilter = "", FormatNameFilter = "";
+    private bool FormatDescending;
+    private EditorEditRequest? Editing;
+    private JsonNode? Draft;
+    private bool EditValid = true;
+    private string? EditError;
+    private string EditingReference = "";
+    public string SelectedScreen => Screen;
+    private IReadOnlyList<DesignerTreeNode> Tree => Document?.GetTree(Screen) ?? [];
+    private JsonNode? Selected => SelectedPath.Length > 0 ? Document?.Read(SelectedPath) : null;
+    private string SelectedType => Selected is JsonObject obj ? EditorJson.Text(obj["type"]) : "";
+    private IReadOnlyList<string> FormatReferences => Document?.GetFormats(Screen).Select(x => x.Reference).ToArray() ?? [];
+    private IEnumerable<DesignerFormatReference> Formats => (Document?.GetFormats(Screen) ?? [])
+        .Where(x => x.Scope.Contains(FormatScopeFilter, StringComparison.OrdinalIgnoreCase) && x.Name.Contains(FormatNameFilter, StringComparison.OrdinalIgnoreCase))
+        .OrderBy(x => x.Reference, FormatDescending ? Comparer<string>.Create((a,b) => StringComparer.Ordinal.Compare(b,a)) : StringComparer.Ordinal);
+    protected override async Task OnParametersSetAsync()
+    {
+        if (ReferenceEquals(Document, PreviousDocument)) return;
+        PreviousDocument = Document; CloseEdit();
+        if (Document is null) { Screen = ""; SelectedPath = ""; return; }
+        if (!Document.Screens.Any(x => x.Name == Screen)) Screen = Document.Screens.FirstOrDefault()?.Name ?? "";
+        if (!Tree.Any(x => x.Path == SelectedPath)) SelectedPath = Tree.FirstOrDefault()?.Path ?? "";
+        await OnScreenChanged.InvokeAsync(Screen);
+    }
+    private async Task ChangeScreen(ChangeEventArgs e)
+    {
+        Screen = e.Value?.ToString() ?? ""; SelectedPath = Tree.FirstOrDefault()?.Path ?? ""; CloseEdit(); await OnScreenChanged.InvokeAsync(Screen);
+    }
+    private void SelectNode(string path) { SelectedPath = path; MobilePane = "properties"; ShowFormats = false; }
+    private void OpenEdit(EditorEditRequest request)
+    {
+        Editing = request; Draft = request.Value?.DeepClone(); EditValid = true; EditError = null;
+        if (request.Kind == "format-expression" && Draft?.GetValueKind() == JsonValueKind.String) Draft = new JsonObject { ["literal"] = Draft.DeepClone() };
+    }
+    private void CloseEdit() { Editing = null; Draft = null; EditError = null; }
+    private void EditFormat(DesignerFormatReference format)
+    {
+        EditingReference = format.Reference;
+        var prefix = format.Scope == "project" ? "" : "/screens/" + EditorJson.Escape(Screen);
+        OpenEdit(new(prefix + "/formats/" + EditorJson.Escape(format.Name), format.Reference, "format", format.Definition));
+    }
+    private async Task ApplyEdit()
+    {
+        if (Editing is null || Document is null || !EditValid) return;
+        try
+        {
+            var value = Draft;
+            if (Editing.Kind == "format-expression" && Draft is JsonObject obj && obj.Count == 1 && obj.ContainsKey("literal")) value = obj["literal"];
+            Document.Set(Editing.Path, value); CloseEdit(); await OnChanged.InvokeAsync();
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or JsonException) { EditError = error.Message; }
+    }
+    private async Task Assign(EditorEditRequest request) { Document?.Set(request.Path, request.Value); await OnChanged.InvokeAsync(); }
+    private int ReferenceCount(string reference)
+    {
+        JsonNode? root = reference.StartsWith("screen:", StringComparison.Ordinal) ? Document?.Project["screens"]?[Screen] : Document?.Project;
+        return Count(root);
+        int Count(JsonNode? node) => node switch
+        {
+            JsonObject obj => obj.Sum(x => Count(x.Value)), JsonArray array => array.Sum(Count),
+            JsonValue scalar when scalar.TryGetValue<string>(out var text) && text == reference => 1, _ => 0
+        };
+    }
+}

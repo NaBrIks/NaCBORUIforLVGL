@@ -34,6 +34,8 @@
 - [Веб-редактор: свойства, модули, файлы и CSS](readme_modules_files_css_mcp.ru.md)
 - [Встраивание Vue-компонентов](readme_vue_components.ru.md) · [Редактор стилей](readme_style_editor.ru.md)
 - [Режимы Designer](readme_designer_connections.ru.md) · [Ключи и локальные настройки](readme_designer_storage.ru.md)
+- Развитие редактора Designer: границы и предлагаемые рабочие режимы — [RU](plans/PLAN_20261115_designer-workspaces.ru.md) · [EN](plans/PLAN_20261115_designer-workspaces.md).
+- Первый этап Editor: реализация и проверки — [RU](reviews/REVIEW_20261115_designer-editor.ru.md) · [EN](reviews/REVIEW_20261115_designer-editor.md).
 - [Прямой API и опциональный MCP](readme_mcp.ru.md) · [Встроенный Windows MCP](readme_windows_native_mcp.ru.md)
 - [Авторинг через модель](readme_assistant_design.ru.md)
 - [Живой кадр LVGL, ввод и снимки через MCP](readme_display_feedback.ru.md)

@@ -1,0 +1,178 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject UiText T
+
+<div class="layout-debug-inline" aria-label="@T["Настройки диагностики разметки"]">
+    <div class="preview-options">
+        <div class="preview-transfer-row">
+            <label class="preview-input-toggle" title="@T["Управлять экраном"]"><input type="checkbox" checked="@Session.PreviewPointerEnabled" disabled="@(!Session.PreviewPointerOptionAvailable)" @onchange="TogglePreviewPointer" />@T["Управлять"]</label>
+            @if (Session.PreviewWebSocketRequired)
+            {
+                <span class="preview-active-transport">@T.Format("Используется {0}", "WS")</span>
+            }
+            else if (Session.PreviewWebSocketAvailable)
+            {
+                <div class="preview-transport" role="group" aria-label="@T["Транспорт кадра"]">
+                    <button type="button" aria-pressed="@(!Session.PreviewWebSocket ? "true" : "false")" @onclick="() => Session.SetPreviewWebSocket(false)">HTTP</button>
+                    <button type="button" aria-pressed="@(Session.PreviewWebSocket ? "true" : "false")" @onclick="() => Session.SetPreviewWebSocket(true)">WS</button>
+                </div>
+                <span class="preview-active-transport">@T.Format("Используется {0}", Session.PreviewWebSocket ? "WS" : "HTTP")</span>
+            }
+        </div>
+        <div class="preview-transfer-row">
+            <label class="preview-progressive-toggle" title="@T["Показывать кадр по мере загрузки"]"><input type="checkbox" checked="@Session.ProgressivePreview" disabled="@(!Session.ProgressivePreviewAvailable)" @onchange="ToggleProgressivePreview" />@T["Постепенно"]</label>
+            <div class="preview-transfer-progress" title="@T["Распакованные байты обновления"]">
+                <span class="preview-byte-progress">@(Session.ProgressivePreviewTotal > 0 ? $"{Session.ProgressivePreviewTotal:N0}" : "—")</span>
+                <span class="preview-byte-progress">@(Session.ProgressivePreviewTotal > 0 ? $"{Session.ProgressivePreviewReceived:N0}" : "—")</span>
+                <progress aria-label="@T["Загрузка кадра"]" max="@Math.Max(1, Session.ProgressivePreviewTotal)" value="@Session.ProgressivePreviewReceived"></progress>
+            </div>
+        </div>
+    </div>
+    <LayoutDiagnostics Session="Session" />
+</div>
+<div @ref="PreviewStageElement" class="preview-stage @(Session.CanSendPreviewPointer ? "preview-pointer-enabled" : null)">
+    @if (Session.ProgressivePreviewAvailable) { <canvas @ref="PreviewImageElement" class="preview-image" aria-label="@T["Последний фактический кадр LVGL"]"></canvas> }
+    else if (!string.IsNullOrWhiteSpace(Session.PreviewDataUrl)) { <img class="preview-image" src="@Session.PreviewDataUrl" alt="@T["Последний фактический кадр LVGL"]" draggable="false" /> }
+    else { <div class="preview-empty"><span class="preview-glyph" aria-hidden="true">▦</span><span>@T["Кадр ещё не получен"]</span></div> }
+</div>
+@if (!string.IsNullOrWhiteSpace(Session.PreviewDescription)) { <p class="preview-meta">@Session.PreviewDescription</p> }
+
+@code {
+    [Parameter, EditorRequired] public DesignerSessionAdapter Session { get; set; } = default!;
+    [Parameter] public bool IsActive { get; set; }
+
+    private DotNetObjectReference<LvglPreview>? PreviewCallbacks;
+    private bool Disposed;
+    private ElementReference PreviewImageElement;
+    private ElementReference PreviewStageElement;
+    private ElementReference BoundProgressiveCanvasElement;
+    private bool PreviewPointerBound;
+    private bool ProgressiveRefreshPending;
+    private int LastProgressiveResetVersion = -1;
+
+    protected override void OnInitialized()
+    {
+        PreviewCallbacks = DotNetObjectReference.Create(this);
+        Session.ProgressivePreviewRequested += HandleProgressivePreviewRequested;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await UpdatePreviewPointerBindingAsync();
+        if (LastProgressiveResetVersion != Session.ProgressivePreviewResetVersion)
+        {
+            LastProgressiveResetVersion = Session.ProgressivePreviewResetVersion;
+            try { await JS.InvokeVoidAsync("designerUi.clearProgressiveFrame", BoundProgressiveCanvasElement); }
+            catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+            try { await JS.InvokeVoidAsync("designerUi.clearProgressiveFrame", PreviewImageElement); }
+            catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+            BoundProgressiveCanvasElement = default;
+        }
+        if (ProgressiveRefreshPending && Session.ProgressivePreviewAvailable && PreviewCallbacks is not null)
+        {
+            ProgressiveRefreshPending = false;
+            _ = JS.InvokeVoidAsync("designerUi.requestProgressiveFrame", PreviewImageElement, PreviewCallbacks,
+                Session.ProgressivePreview, Session.ProgressivePreviewResetVersion, Session.PreviewPointerConnectionId, Session.PreviewWebSocket);
+            BoundProgressiveCanvasElement = PreviewImageElement;
+        }
+    }
+
+    private async Task UpdatePreviewPointerBindingAsync()
+    {
+        var canBind = IsActive && Session.PreviewPointerOptionAvailable && PreviewCallbacks is not null;
+        if (!canBind)
+        {
+            await UnbindPreviewPointerAsync();
+            return;
+        }
+
+        var connectionId = Session.PreviewPointerConnectionId;
+        try
+        {
+            await JS.InvokeVoidAsync("designerUi.bindPreviewPointer", PreviewStageElement, PreviewCallbacks,
+                Session.PreviewOriginalWidth, Session.PreviewOriginalHeight, Session.CanSendPreviewPointer, connectionId);
+            PreviewPointerBound = true;
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+    }
+
+    public async Task UnbindPreviewPointerAsync()
+    {
+        if (!PreviewPointerBound) return;
+        try { await JS.InvokeVoidAsync("designerUi.unbindPreviewPointer", PreviewStageElement); }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+        PreviewPointerBound = false;
+    }
+
+    private void TogglePreviewPointer(ChangeEventArgs args) =>
+        Session.SetPreviewPointerEnabled(args.Value is bool enabled && enabled);
+
+    private void ToggleProgressivePreview(ChangeEventArgs args) =>
+        Session.SetProgressivePreviewEnabled(args.Value is bool enabled && enabled);
+
+    private void HandleProgressivePreviewRequested() => _ = InvokeAsync(() =>
+    {
+        if (Disposed) return;
+        ProgressiveRefreshPending = true;
+        StateHasChanged();
+    });
+
+    public async Task ClearProgressiveFrameAsync()
+    {
+        try { await JS.InvokeVoidAsync("designerUi.clearProgressiveFrame", BoundProgressiveCanvasElement); }
+        catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+        BoundProgressiveCanvasElement = default;
+    }
+
+    [JSInvokable]
+    public Task UpdateProgressiveFrame(int width, int height, long received, long total, string revision, string connectionId) => InvokeAsync(() =>
+    {
+        Session.ReportProgressiveFrame(width, height, received, total, revision, connectionId, ready: false);
+    });
+
+    [JSInvokable]
+    public Task ProgressiveFrameCompleted(int width, int height, string revision, string connectionId) => InvokeAsync(() =>
+    {
+        Session.ReportProgressiveFrame(width, height, 0, 0, revision, connectionId, ready: true);
+    });
+
+    [JSInvokable]
+    public Task ProgressiveFrameError(string message, string connectionId) => InvokeAsync(() =>
+    {
+        Session.ReportProgressiveFrameError(message, connectionId);
+    });
+
+    [JSInvokable]
+    public Task SendPreviewPointer(int x, int y, bool pressed, string connectionId) =>
+        Session.SendPreviewPointerAsync(x, y, pressed, connectionId);
+
+    [JSInvokable]
+    public Task PreviewPointerError(string message) => InvokeAsync(() =>
+    {
+        Session.ReportPreviewPointerError(message);
+        StateHasChanged();
+    });
+
+    public async Task CopyAsync()
+    {
+        if (Session.ProgressivePreviewAvailable)
+        {
+            try
+            {
+                var image = await JS.InvokeAsync<string>("designerUi.copyProgressiveFrame", PreviewImageElement);
+                await Session.CopyPreviewDataUrlAsync(image);
+            }
+            catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException) { }
+        }
+        else await Session.CopyPreviewAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Disposed = true;
+        Session.ProgressivePreviewRequested -= HandleProgressivePreviewRequested;
+        await UnbindPreviewPointerAsync();
+        await ClearProgressiveFrameAsync();
+        PreviewCallbacks?.Dispose();
+    }
+}

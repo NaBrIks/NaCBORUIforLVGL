@@ -1,0 +1,45 @@
+@* SPDX-License-Identifier: MIT
+Copyright (c) 2026 Oleg Kozhevnikov *@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject UiText T
+
+<dialog class="editor-dialog" @ref="Element" aria-label="@Title" @oncancel="Cancel" @oncancel:preventDefault="true">
+    <header class="editor-heading"><strong>@Title</strong><button type="button" class="icon-button" aria-label="@T["Закрыть"]" @onclick="Cancel">×</button></header>
+    <div class="editor-dialog-body">@ChildContent</div>
+    <footer class="editor-dialog-actions">
+        <button type="button" class="editor-error" title="@Error" aria-label="@T["Подробности ошибки"]" disabled="@(Error is null)" @onclick="() => ShowError = !ShowError">@(Error is null ? "" : "ⓘ")</button>
+        <button type="button" @onclick="Cancel">@T["Отмена"]</button>
+        <button type="button" disabled="@Disabled" @onclick="OnApply">@T["Применить"]</button>
+    </footer>
+    @if (ShowError && Error is not null) { <pre class="editor-error-details">@Error</pre> }
+</dialog>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnApply { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    private ElementReference Element;
+    private IJSObjectReference? Module;
+    private bool ShowError;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        Module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/editor-dialog.js");
+        await Module.InvokeVoidAsync("open", Element);
+    }
+    private async Task Cancel()
+    {
+        if (Module is not null) await Module.InvokeVoidAsync("close", Element);
+        await OnClose.InvokeAsync();
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if (Module is null) return;
+        try { await Module.InvokeVoidAsync("close", Element); await Module.DisposeAsync(); }
+        catch (JSDisconnectedException) { }
+    }
+}

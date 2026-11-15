@@ -6,6 +6,14 @@ Keep presentation behind `Services/DesignerSessionAdapter`. All model, agent, MC
 
 Targets are .NET 11 Android (API 24+) and unpackaged Windows. The opt-in Windows-only NaWServer MCP listener may bind loopback as documented at repository root. No other listener or iOS/Mac target is part of the app.
 
+Owner baseline 2026-11-15: all new and maintained Designer .NET projects use
+.NET 11, including libraries, demos and tests. Do not introduce net10.0 projects.
+Keep AI/manual editing simple: explicit read, preview and save, last writer wins.
+Do not add merge/conflict workflows or a locking framework. Preserve ordinary
+validation and connection identity checks. Drag/drop routes and compatibility
+belong to the shared App/Interaction/DesignerDragRegistry, including tap alternatives;
+individual components only publish references or execute the returned command.
+
 Run SPLA network/stream operations outside the WebView/UI synchronization context.
 Android's native HTTP/SSE path can throw NetworkOnMainThreadException there even
 when mock transport tests pass. Marshal presentation updates through the UI dispatcher.
@@ -22,3 +30,12 @@ Designer is a shipped general-purpose tool in tools/designer, not an example.
 The desktop chat/preview divider is pointer/keyboard accessible and persists its
 ratio. Interface text uses shared EN/RU .resx resources via UiText; language changes
 must not reset drafts, attachments, chat, connection, target project or debug state.
+
+Before extending manual editing or workspace modes, read the
+[workspace plan](../../../docs/plans/PLAN_20261115_designer-workspaces.md)
+([RU](../../../docs/plans/PLAN_20261115_designer-workspaces.ru.md)). It separates
+owner-approved boundaries from proposed layouts and records the first slice.
+Keep the shared JS codec and Razor/C# editing logic, reuse the existing session,
+and preserve Windows/Android. Studio keeps LVGL in the center and uses reusable
+edge docks for its tools. Its property inspector follows the web editor's shared
+metadata and uses the target's published resource catalog for fonts.

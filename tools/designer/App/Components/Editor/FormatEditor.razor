@@ -1,0 +1,105 @@
+@* SPDX-License-Identifier: MIT
+Copyright (c) 2026 Oleg Kozhevnikov *@
+@inject UiText T
+<div class="editor-fields">
+    <label>@T["Нет данных"]</label><input value="@EditorJson.Text(Value["unknown"] ?? JsonValue.Create("--"))" @oninput="SetUnknown" />
+</div>
+<table class="editor-table format-parts">
+    <thead><tr><th></th><th>@T["Часть"]</th><th>@T["Содержимое"]</th></tr></thead>
+    <tbody>
+    @for (var index = 0; index < Parts.Count; index++)
+    {
+        var at = index; var part = Parts[at];
+        <tr @key="at">
+            <td><button type="button" class="icon-button" aria-label="@T["Удалить часть"]" @onclick="() => RemovePart(at)">×</button></td>
+            <td>@at</td>
+            <td>
+            @if (part?.GetValueKind() == JsonValueKind.String)
+            {
+                <input aria-label="@T["Текст"]" value="@EditorJson.Text(part)" @oninput="e => SetPart(at, JsonValue.Create(e.Value?.ToString() ?? string.Empty))" />
+            }
+            else if (part is JsonObject obj && EditorJson.Text(obj["kind"]) is "number" or "text")
+            {
+                <div class="format-number-fields">
+                    <label>@T["Аргумент"]<input value="@EditorJson.Text(obj["arg"])" aria-invalid="@Errors.Contains(at + ":arg")" inputmode="numeric" @oninput='e => NumberField(at, "arg", e)' /></label>
+                    <label>@T["Тип"]<select value="@EditorJson.Text(obj["kind"])" @onchange='e => PartField(at, "kind", JsonValue.Create(e.Value?.ToString()))'><option value="number">@T["Число"]</option><option value="text">@T["Текст"]</option></select></label>
+                    @if (EditorJson.Text(obj["kind"]) == "number")
+                    {
+                        @foreach (var field in NumberFields)
+                        {
+                            var key = field;
+                            <label>@T[FieldLabel(key)]<input value="@(obj[key] is null ? string.Empty : EditorJson.Text(obj[key]))" inputmode="decimal" aria-invalid="@Errors.Contains(at + ":" + key)" @oninput="e => NumberField(at, key, e)" /></label>
+                        }
+                        <label>@T["Минимум"]<input value="@ClampValue(obj, 0)" inputmode="decimal" aria-invalid="@Errors.Contains(at + ":clamp0")" @oninput="e => ClampField(at, 0, e)" /></label>
+                        <label>@T["Максимум"]<input value="@ClampValue(obj, 1)" inputmode="decimal" aria-invalid="@Errors.Contains(at + ":clamp1")" @oninput="e => ClampField(at, 1, e)" /></label>
+                        <label class="format-trim"><input type="checkbox" checked="@(obj["trim"]?.GetValue<bool>() == true)" @onchange='e => PartField(at, "trim", JsonValue.Create((bool)e.Value!))' />@T["Убирать нули"]</label>
+                    }
+                </div>
+            }
+            else { <code>@part?.ToJsonString()</code><span>@T["Только чтение"]</span> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<div class="editor-inline-actions"><button type="button" disabled="@(Parts.Count >= 32)" @onclick="AddText">+ @T["Текст"]</button><button type="button" disabled="@(Parts.Count >= 32)" @onclick="AddNumber">+ @T["Аргумент"]</button></div>
+
+@code {
+    [Parameter, EditorRequired] public JsonObject Value { get; set; } = new();
+    [Parameter] public EventCallback<JsonObject> ValueChanged { get; set; }
+    [Parameter] public EventCallback<bool> ValidChanged { get; set; }
+    private JsonArray Parts => Value["parts"] as JsonArray ?? new();
+    private readonly HashSet<string> Errors = [];
+    private static readonly string[] NumberFields = ["scale", "offset", "decimals", "step"];
+    private static string FieldLabel(string field) => field switch { "scale" => "Масштаб", "offset" => "Смещение", "decimals" => "Знаки", _ => "Шаг" };
+    private async Task Publish(JsonObject copy) { Value = copy; await ValueChanged.InvokeAsync(copy); }
+    private Task SetUnknown(ChangeEventArgs e) { var copy = (JsonObject)Value.DeepClone(); copy["unknown"] = e.Value?.ToString() ?? ""; return Publish(copy); }
+    private Task SetPart(int index, JsonNode? value) { var copy = (JsonObject)Value.DeepClone(); copy["parts"]!.AsArray()[index] = value?.DeepClone(); return Publish(copy); }
+    private Task PartField(int index, string key, JsonNode? value)
+    {
+        var copy = (JsonObject)Parts[index]!.DeepClone(); if (value is null) copy.Remove(key); else copy[key] = value.DeepClone(); return SetPart(index, copy);
+    }
+    private async Task NumberField(int index, string key, ChangeEventArgs e)
+    {
+        var text = e.Value?.ToString() ?? ""; var error = index + ":" + key;
+        try
+        {
+            var number = text.Length == 0 && key != "arg" ? null : EditorJson.Scalar("number", text);
+            if (number is not null && key is "arg" or "decimals")
+            {
+                if (!int.TryParse(text, out var integer) || integer < 0 || integer > (key == "arg" ? 7 : 6)) throw new FormatException();
+            }
+            Errors.Remove(error); await PartField(index, key, number);
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException) { Errors.Add(error); }
+        await ValidChanged.InvokeAsync(Errors.Count == 0);
+    }
+    private static string ClampValue(JsonObject part, int index) => part["clamp"] is JsonArray array && array.Count > index ? EditorJson.Text(array[index]) : "";
+    private async Task ClampField(int index, int bound, ChangeEventArgs e)
+    {
+        var text = e.Value?.ToString() ?? ""; var error = index + ":clamp" + bound;
+        try
+        {
+            if (text.Length == 0) { await PartField(index, "clamp", null); }
+            else
+            {
+                var number = EditorJson.Scalar("number", text);
+                var range = Parts[index]?["clamp"]?.DeepClone() as JsonArray ?? new JsonArray(number?.DeepClone(), number?.DeepClone());
+                range[bound] = number; await PartField(index, "clamp", range);
+            }
+            Errors.Remove(error);
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException) { Errors.Add(error); }
+        await ValidChanged.InvokeAsync(Errors.Count == 0);
+    }
+    private async Task RemovePart(int index)
+    {
+        var copy = (JsonObject)Value.DeepClone(); copy["parts"]!.AsArray().RemoveAt(index); Errors.Clear(); await Publish(copy); await ValidChanged.InvokeAsync(true);
+    }
+    private Task AddText() => AddPart(JsonValue.Create(""));
+    private Task AddNumber() => AddPart(new JsonObject { ["arg"] = 0, ["kind"] = "number", ["decimals"] = 2 });
+    private Task AddPart(JsonNode? value)
+    {
+        var copy = (JsonObject)Value.DeepClone(); if (copy["parts"] is not JsonArray) copy["parts"] = new JsonArray(); copy["parts"]!.AsArray().Add(value); return Publish(copy);
+    }
+}
