@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 import {encode} from 'cborg';
-import {encodeScreen,decodeScreen,screenContract} from '@lvgl-cbor/screen-codec';
+import {encodeScreen,decodeScreen,screenContract,compileFormats,decodeFormats} from '@lvgl-cbor/screen-codec';
 import {encodeStyle,decodeStyle,decodePacket,contract} from '@lvgl-cbor/style-codec';
 import {object,text} from '@lvgl-cbor/style-codec/values';
 import {validateProjectComposition} from './composition.js';
@@ -29,7 +29,7 @@ function checkReferences(screen,styles){
  walk(screen.root);
 }
 export function compileProject(project,capabilities){
- object(project,['format','manifest','screens','styles'],'Project');if(project.format!==projectFormat)throw Error('Project format');
+ object(project,['format','manifest','screens','styles','formats'],'Project');if(project.format!==projectFormat)throw Error('Project format');
  const manifest=project.manifest;object(manifest,['id','name','entry','description','requirements'],'Project manifest');
  text(manifest.id,63,'Project ID');text(manifest.name,128,'Project name');text(manifest.entry,63,'Entry screen');
  if(manifest.description!==undefined)text(manifest.description,2048,'Project description',true);
@@ -41,8 +41,10 @@ export function compileProject(project,capabilities){
  validateProjectComposition(project,capabilities);
  for(const [name,style] of styleEntries){text(name,31,'Project style name');if(style.name!==name||style.scope!=='global')throw Error('Project styles require matching names and global scope');}
  const styles=new Map(orderedStyles(project.styles).map(([name,style])=>[name,encodeStyle({...style,attach:false},'project-style',capabilities)]));
- const screens=new Map(screenEntries.map(([name,screen])=>{text(name,63,'Screen ID');if(screen.id!==name)throw Error('Project screen identity mismatch');checkReferences(screen,project.styles);return [name,encodeScreen(screen,'project-screen',capabilities)];}));
- return {manifest:encode({...manifest,requirements},{mapSorter:null}),screens,styles};
+ const screens=new Map(screenEntries.map(([name,screen])=>{text(name,63,'Screen ID');if(screen.id!==name)throw Error('Project screen identity mismatch');checkReferences(screen,project.styles);return [name,encodeScreen(screen,'project-screen',capabilities,project.formats??{})];}));
+ const metadata=encode({...manifest,requirements,...(project.formats?{formats:compileFormats(project.formats)}:{})},{mapSorter:null});
+ if(metadata.length>8192)throw Error("Project manifest byte limit");
+ return {manifest:metadata,screens,styles};
 }
 export function encodeProject(project,capabilities){
  const bytes=encode({format:projectFormat,...compileProject(project,capabilities)},{mapSorter:null});
@@ -65,9 +67,10 @@ export function decodeProject(bytes,capabilities){
  const metadata=root.get('manifest');if(!(metadata instanceof Uint8Array))throw Error('Project manifest bytes');
  const metadataMap=decodePacket(metadata,8192);if(!(metadataMap instanceof Map))throw Error('Project manifest map');
  const project={format:projectFormat,manifest:plain(metadataMap),screens:{},styles:{}};
+ if(metadataMap.has('formats')){project.formats=decodeFormats(metadataMap.get('formats'));delete project.manifest.formats;}
  for(const kind of ['screens','styles']){
   const map=root.get(kind);if(!(map instanceof Map)||map.size>maxProjectItems)throw Error('Project collection');
-  for(const [name,packet] of map){if(typeof name!=='string'||!(packet instanceof Uint8Array))throw Error('Project entry');Object.defineProperty(project[kind],name,{value:kind==='screens'?decodeScreen(packet,capabilities):decodeStyle(packet),enumerable:true,writable:true,configurable:true});}
+  for(const [name,packet] of map){if(typeof name!=='string'||!(packet instanceof Uint8Array))throw Error('Project entry');Object.defineProperty(project[kind],name,{value:kind==='screens'?decodeScreen(packet,capabilities,project.formats??{}):decodeStyle(packet),enumerable:true,writable:true,configurable:true});}
  }
  encodeProject(project,capabilities);return project;
 }

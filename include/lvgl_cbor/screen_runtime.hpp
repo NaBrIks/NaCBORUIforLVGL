@@ -12,6 +12,7 @@ namespace lvgl_cbor
 {
 	namespace detail { struct CompositionState; struct ScreenViews; }
 	class DataRegistry;
+	class FormatRegistry;
 	// Set by the application from packet provenance, never by a wire field.
 	enum class ScreenValidation { Checked, TrustedEmbedded };
 	class ScreenResolver
@@ -19,6 +20,11 @@ namespace lvgl_cbor
 	public:
 		virtual ~ScreenResolver() = default;
 		virtual bool resolve_screen(const std::string &, const uint8_t *&, size_t &) const = 0;
+		virtual const FormatRegistry *project_formats() const
+		{
+			return nullptr;
+		}
+
 		virtual void composition_changed()
 		{
 		}
@@ -121,6 +127,8 @@ namespace lvgl_cbor
 		std::vector<ScreenViewSelection> view_selections() const;
 		bool navigate(const char *view, const char *screen, ScreenReply &);
 		void set_active(bool);
+		// Schedule a value/presentation refresh for this screen and active descendants.
+		void request_update();
 		bool active() const
 		{
 			return active_;

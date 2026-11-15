@@ -111,6 +111,8 @@ namespace lvgl_cbor
 		out += ",\"styles\":" + std::to_string(limits.screen.styles) +
 		    ",\"textBytes\":" + std::to_string(limits.screen.text_bytes) + "}";
 #if !defined(LVGL_CBOR_HAS_DATA_BINDINGS) || LVGL_CBOR_HAS_DATA_BINDINGS
+		out +=
+		    ",\"presentation\":{\"version\":1,\"formats\":32,\"parts\":32,\"arguments\":8,\"textBytes\":4096,\"bytes\":16384}";
 		DataRegistry empty;
 		out += ",\"binding\":" + (data ? data->catalog_json() : empty.catalog_json());
 #else

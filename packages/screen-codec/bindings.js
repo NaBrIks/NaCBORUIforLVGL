@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
+import {compilePresentation,decodeExpression} from './presentation.js';
 import {object as only,text,integerRange} from '@lvgl-cbor/style-codec/values';
 import {screenContract} from './contract.js';
 import {bindingContract} from './binding-contract.js';
@@ -87,23 +88,32 @@ function validateEvent(rule,family,capabilities){
  }
  return rule;
 }
-export function encodeBindings(document,widgets,capabilities){
+export function encodeBindings(document,widgets,capabilities,projectFormats){
  if(document.bindings!==undefined&&(!Array.isArray(document.bindings)||document.bindings.length)||document.events!==undefined&&(!Array.isArray(document.events)||document.events.length))throw Error('Root authoring bindings/events must be empty; declare rules on nodes');
- let bindings=[],events=[];
+ let bindings=[],events=[],updates=[];
  const walk=node=>{
   const family=widgets.find(w=>w.name===node.type);if(!family)throw Error('Binding widget type');
-  for(const key of ['bindings','events'])if(node[key]!==undefined&&!Array.isArray(node[key]))throw Error('Node '+key+' array');
+  for(const key of ['bindings','events','presentations'])if(node[key]!==undefined&&!Array.isArray(node[key]))throw Error('Node '+key+' array');
   const methods=new Set();for(const rule of node.bindings??[]){const normalized=validateBinding(rule,family,capabilities);if(methods.has(normalized.method))throw Error('Duplicate binding target method');methods.add(normalized.method);bindings.push({node:node.id,...normalized});}
+  for(const rule of node.presentations??[]){
+   if(capabilities&&capabilities.presentation?.version!==1)throw Error("Device presentation executor unavailable");
+   const target=matchingMethod(family,rule);
+   if(methods.has(target.method.opcode))throw Error('Duplicate presentation target method');
+   methods.add(target.method.opcode);
+   if(rule.format!==undefined&&target.schema.type!=='text')throw Error('Format requires text target');
+   if(rule.format===undefined&&!schemasCompatible(inspectExpression(rule.value,{capabilities}).schema,target.schema))throw Error('Presentation method argument type');
+   updates.push({node:node.id,method:target.method.opcode,program:compilePresentation(rule,document.formats??{},projectFormats,capabilities)});
+  }
   for(const rule of node.events??[])events.push({node:node.id,...validateEvent(rule,family,capabilities)});
   for(const child of node.children??[])walk(child);
  };
- const count=node=>(node.bindings?.length??0)+(node.events??[]).filter(rule=>!rule.navigate).length+(node.children??[]).reduce((n,c)=>n+count(c),0);
+ const count=node=>(node.presentations?.length??0)+(node.bindings?.length??0)+(node.events??[]).filter(rule=>!rule.navigate).length+(node.children??[]).reduce((n,c)=>n+count(c),0);
  if(count(document.root)){
   const catalog=validateBindingCapabilities(capabilities);if(bindingCatalogIsAuthoritative(capabilities)&&!catalog)throw Error('Device bindings unavailable');
  }
  walk(document.root);
- if(bindings.length>(capabilities?.binding?.limits?.bindings??L.bindings)||events.length>(capabilities?.binding?.limits?.events??L.events))throw Error('Binding/event count limit');
- return {bindings,...events.length?{events}:{},...bindings.length||events.length?{bindings_version:bindingContract.version}:{}};
+ if(updates.length+bindings.length>(capabilities?.binding?.limits?.bindings??L.bindings)||events.length>(capabilities?.binding?.limits?.events??L.events))throw Error('Binding/event count limit');
+ return {bindings,...updates.length?{updates,updates_version:1}:{},...events.length?{events}:{},...bindings.length||events.length?{bindings_version:bindingContract.version}:{}};
 }
 const plain=value=>value instanceof Map?Object.fromEntries([...value].map(([key,item])=>[key,plain(item)])):Array.isArray(value)?value.map(plain):value;
 export function decodeBindings(data,document,widgets){
@@ -114,8 +124,22 @@ export function decodeBindings(data,document,widgets){
  const nodes=new Map(),walk=node=>{nodes.set(node.id,node);for(const child of node.children??[])walk(child);};walk(document.root);
  for(const wire of bindings){
   const rule=plain(wire);only(rule,['node','method','value','format'],'Wire binding');const node=nodes.get(rule.node);if(!node)throw Error('Unknown binding node');
-  const family=widgets.find(w=>w.name===node.type),scope=rule.method<=255?'common':'widget',group=scope==='common'?screenContract.common:family,method=group.methods.find(m=>!m.retired&&m.opcode===rule.method);
+  const family=widgets.find(w=>w.name===node.type),scope=screenContract.common.methods.some(m=>m.opcode===rule.method)?'common':'widget',group=scope==='common'?screenContract.common:family,method=group.methods.find(m=>!m.retired&&m.opcode===rule.method);
   if(!method)throw Error('Unknown binding method opcode');node.bindings??=[];node.bindings.push({...(scope==='common'?{scope}:{}),method:method.alias,value:rule.value,...Object.hasOwn(rule,'format')&&Object.keys(rule.format).length?{format:rule.format}:{}});
+ }
+ if(data.updates===undefined&&data.updates_version!==undefined)throw Error('Orphan presentation version');
+ if(data.updates!==undefined){
+  if(data.updates_version!==1||!Array.isArray(data.updates)||data.updates.length>L.bindings)throw Error('Presentation version/limit');
+  for(const wire of data.updates){
+   const rule=plain(wire);only(rule,['node','method','program'],'Presentation wire');const node=nodes.get(rule.node);
+   if(!node)throw Error('Unknown presentation node');
+   const family=widgets.find(w=>w.name===node.type),scope=screenContract.common.methods.some(m=>m.opcode===rule.method)?'common':'widget',group=scope==='common'?screenContract.common:family;
+   const method=group.methods.find(m=>!m.retired&&m.opcode===rule.method);if(!method)throw Error('Unknown presentation method');
+   let program=rule.program,format;
+   if(!Array.isArray(program))throw Error('Presentation program');
+   if(program[0]===5){if(program.length!==3)throw Error('Presentation format command');const selector=decodeExpression(program[1]);format=selector.literal??selector;program=program[2];}
+   node.presentations??=[];node.presentations.push({...(scope==='common'?{scope}:{}),method:method.alias,value:decodeExpression(program),...(format===undefined?{}:{format})});
+  }
  }
  for(const wire of events){const rule=plain(wire),node=nodes.get(rule.node);if(!node)throw Error('Unknown event node');delete rule.node;node.events??=[];node.events.push(rule);}
  return document;

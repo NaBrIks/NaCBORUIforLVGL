@@ -1,3 +1,4 @@
+import {compileFormats} from './presentation.js';
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 import {encode} from 'cborg';
@@ -13,8 +14,8 @@ import {validateLayout} from './layout-validation.js';
 import {parameterBytes} from './parameter-schema.js';
 import {encodeBindings} from './bindings.js';
 import {encodeViews} from './composition.js';
-export function encodeScreen(document,id,capabilities){
- only(document,['format','id','name','size','theme','styles','root','bindings','events'],'Screen document');if(document.format!=='lvgl-screen-draft-1')throw Error('Screen format');
+export function encodeScreen(document,id,capabilities,projectFormats){
+ only(document,['format','id','name','size','theme','styles','root','bindings','events','formats'],'Screen document');if(document.format!=='lvgl-screen-draft-1')throw Error('Screen format');
  text(document.id,63,'Screen ID');text(document.name,128,'Screen display name');only(document.size,['width','height'],'Size');for(const value of Object.values(document.size))if(!range(value,1,8192))throw Error('Screen size');if(!range(document.size.width,1,8192)||!range(document.size.height,1,8192))throw Error('Screen size');
  if(document.theme!==undefined&&!['device','none'].includes(document.theme))throw Error('Theme');
  const widgets=widgetCatalog(capabilities);
@@ -22,7 +23,7 @@ export function encodeScreen(document,id,capabilities){
  function collect(node,depth,path){if(depth>screenContract.limits.depth||++nodeCount>screenContract.limits.nodes)throw Error('Node/depth limit at '+path);text(node?.id,63,'Node ID at '+path);if(ids.has(node.id))throw Error('Duplicate node ID '+node.id+' at '+path);ids.add(node.id);if(node.children!==undefined&&!Array.isArray(node.children))throw Error('children array at '+path);for(const [index,child] of (node.children??[]).entries())collect(child,depth+1,path+'.children['+index+']');}
  collect(document.root,1,'root');if(document.styles!==undefined)only(document.styles,Object.keys(document.styles),'Styles object');checkScreenCapabilities(document,capabilities);const namedStyles=new Set(Object.keys(document.styles??{}));
  function node(source,depth=1){
-   only(source,['id','type','props','common','flags','style','styles','styleRules','children','bindings','events','view'],'Unknown node field');const family=widgets.find(w=>w.name===source.type);if(!family)throw Error('Unsupported widget '+source.type);
+   only(source,['id','type','props','common','flags','style','styles','styleRules','children','bindings','events','view','presentations'],'Unknown node field');const family=widgets.find(w=>w.name===source.type);if(!family)throw Error('Unsupported widget '+source.type);
   const out={id:source.id,type:family.id,common:new Map(),widget:new Map(),styles:[],children:[]};if(family.abi)out.extension=family.abi;const props=source.props??{};only(props,Object.keys(props),'Widget props');for(const [name,value] of Object.entries(source.common??{}))out.common.set(...encodeWidgetMethod(screenContract.common,name,value));if(source.flags!==undefined)only(source.flags,Object.keys(source.flags),'Flags object');if(source.common!==undefined)only(source.common,Object.keys(source.common),'Common object');let add=0,remove=0;
   for(const [flag,enabled] of Object.entries(source.flags??{})){if(!Object.hasOwn(screenContract.flags,flag)||typeof enabled!=='boolean')throw Error('Unknown flag '+flag);if(enabled)add|=screenContract.flags[flag];else remove|=screenContract.flags[flag];}
   const setCommon=(name,value)=>{const [key,arg]=encodeWidgetMethod(screenContract.common,name,value);out.common.set(key,(out.common.get(key)??0)|arg);};if(add)setCommon('add_flags',add);if(remove)setCommon('remove_flags',remove);
@@ -50,6 +51,6 @@ export function encodeScreen(document,id,capabilities){
  const styles=Object.entries(document.styles??{}).map(([name,style])=>{text(name,63,'Style ID');only(style,['props'],'Style definition');styleCount++;return {id:name,methods:encodeScreenStyles(style.props)};});
  const root=node(document.root);validateLayout(root,null,new Map(styles.map(s=>[s.id,s.methods])));if(textBytes>Math.min(screenContract.limits.textBytes,capabilities?.limits.textBytes??screenContract.limits.textBytes)||styleCount>Math.min(screenContract.limits.styles,capabilities?.limits.styles??screenContract.limits.styles))throw Error('Screen memory limits');
  const captions={};const program=encodeNodeCommands(root,captions);
-  const packet={v:screenContract.version,kind:'screen',id:text(id,47,'Request ID'),abi:screenContract.sha256,style_abi:contract.sha256,name:document.id,title:document.name,size:[document.size.width,document.size.height],theme:document.theme!=='none',styles,root:program,...encodeBindings(document,widgets,capabilities),...encodeViews(document,capabilities),...(Object.keys(captions).length?{captions}:{})};
+  const packet={v:screenContract.version,kind:'screen',id:text(id,47,'Request ID'),abi:screenContract.sha256,style_abi:contract.sha256,name:document.id,title:document.name,size:[document.size.width,document.size.height],theme:document.theme!=='none',styles,root:program,...encodeBindings(document,widgets,capabilities,projectFormats),...(document.formats?{formats:compileFormats(document.formats)}:{}),...encodeViews(document,capabilities),...(Object.keys(captions).length?{captions}:{})};
  const bytes=encode(packet,{mapSorter:null});if(bytes.length>Math.min(screenContract.limits.packetBytes,capabilities?.limits.screenPacketBytes??screenContract.limits.packetBytes))throw Error('Screen packet too large');return bytes;
 }

@@ -44,11 +44,13 @@ namespace lvgl_cbor::detail
 
 		enum Field {
 			Version, Kind, Id, Abi, StyleAbi, Name, Size, Theme, Styles, Root,
-			Bindings, Title, Captions, BindingsVersion, Events, ViewsVersion, Views, FieldCount
+			Bindings, Title, Captions, BindingsVersion, Events, ViewsVersion, Views, Formats, Updates, UpdatesVersion,
+			FieldCount
 		};
 		static constexpr const char *names[FieldCount]{
 			"v", "kind", "id", "abi", "style_abi", "name", "size", "theme", "styles", "root",
-			"bindings", "title", "captions", "bindings_version", "events", "views_version", "views"
+			"bindings", "title", "captions", "bindings_version", "events", "views_version", "views", "formats",
+			"updates", "updates_version"
 		};
 		CborValue fields[FieldCount];
 		uint32_t seen = 0;
@@ -96,15 +98,15 @@ namespace lvgl_cbor::detail
 		}
 
 		auto get = [&](Field index, CborValue &value) {
-			if(validation == ScreenValidation::TrustedEmbedded)
-				return field(map, names[index], value);
+				if(validation == ScreenValidation::TrustedEmbedded)
+					return field(map, names[index], value);
 
-			if(!(seen & (1u << index)))
-				return false;
+				if(!(seen & (1u << index)))
+					return false;
 
-			value = fields[index];
-			return true;
-		};
+				value = fields[index];
+				return true;
+			};
 
 		CborValue value;
 		int64_t v;
@@ -172,6 +174,7 @@ namespace lvgl_cbor::detail
 #endif
 				if(check_keys && !keys(item, keys_allowed, 2))
 					return fail(c, "style_definition");
+
 #endif
 				CborValue methods, id;
 				char name[64];

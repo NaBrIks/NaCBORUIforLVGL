@@ -36,9 +36,17 @@ add_library(player_runtime STATIC
   "${ROOT}/src/widget_dispatch.cpp" "${ROOT}/src/screen_styles.cpp" "${ROOT}/src/capabilities.cpp"
   "${ROOT}/src/project_codec.cpp" "${ROOT}/src/project_service.cpp" "${ROOT}/src/project_store.cpp"
   "${ROOT}/src/project_catalog_store.cpp" "${ROOT}/src/data_value.cpp" "${ROOT}/src/data_registry.cpp" "${ROOT}/src/data_catalog.cpp"
-  "${ROOT}/src/binding_expression.cpp" "${ROOT}/src/screen_bindings.cpp" "${ROOT}/src/screen_views.cpp")
+  "${ROOT}/src/binding_expression.cpp" "${ROOT}/src/update_program.cpp" "${ROOT}/src/format_registry.cpp" "${ROOT}/src/screen_bindings.cpp" "${ROOT}/src/screen_views.cpp")
 target_include_directories(player_runtime PUBLIC "${ROOT}/include")
 target_compile_features(player_runtime PUBLIC cxx_std_17)
+set(LVGL_CBOR_NUMBER_FORMAT "snprintf" CACHE STRING "Number formatting backend: streams, to_chars, snprintf")
+set_property(CACHE LVGL_CBOR_NUMBER_FORMAT PROPERTY STRINGS streams to_chars snprintf)
+set(number_format_backends streams to_chars snprintf)
+list(FIND number_format_backends "${LVGL_CBOR_NUMBER_FORMAT}" number_format)
+if(number_format LESS 0)
+  message(FATAL_ERROR "Invalid LVGL_CBOR_NUMBER_FORMAT: ${LVGL_CBOR_NUMBER_FORMAT}")
+endif()
+target_compile_definitions(player_runtime PUBLIC LVGL_CBOR_NUMBER_FORMAT=${number_format})
 target_link_libraries(player_runtime PUBLIC lvgl::lvgl player_cbor)
 add_executable(nacborui_player src/main.cpp src/application.cpp src/appearance.cpp src/host_fonts.cpp
   src/system_metrics.cpp src/history_plot.cpp src/project_api.cpp src/web_server.cpp src/native_view.cpp ../common/native_view/pointer.cpp src/base_migration.cpp
@@ -118,3 +126,9 @@ if(MSVC)
 else()
  target_compile_options(nacborui_input_queue_tests PRIVATE -UNDEBUG)
 endif()
+
+# Host regression tests share the exact runtime linked into the Windows demo.
+add_executable(nacborui_binding_tests "${ROOT}/tests/native/bindings.cpp")
+target_link_libraries(nacborui_binding_tests PRIVATE player_runtime)
+add_executable(nacborui_presentation_tests "${ROOT}/tests/native/presentations.cpp")
+target_link_libraries(nacborui_presentation_tests PRIVATE player_runtime)

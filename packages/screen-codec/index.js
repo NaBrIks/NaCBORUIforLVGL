@@ -21,3 +21,5 @@ export {bindingMethodCatalog,methodDataSchema,eventValueSchema,formatBindingValu
 // using its compact caption hint, so authoring structure and visible content survive both ways.
 export const normalizeScreen=(document,capabilities)=>decodeScreen(encodeScreen(document,'normalize',capabilities),capabilities);
 export function validateScreen(document,capabilities){try{encodeScreen(document,'validate',capabilities);return [];}catch(error){return [error.message];}}
+
+export {compileFormats,decodeFormats,evaluatePresentation,presentationLimits} from './presentation.js';

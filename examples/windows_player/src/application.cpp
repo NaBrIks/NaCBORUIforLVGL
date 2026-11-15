@@ -72,6 +72,7 @@ Application::Application(bool graphics)
 {
 	std::string error;
 	if(!data.begin(error)) throw std::runtime_error(error);
+
 	if(!graphics_) metrics = std::make_unique<SystemMetrics>(data.registry);
 
 	if(auto *display = lv_display_get_default())
@@ -120,6 +121,14 @@ Application::Application(bool graphics)
 								   }, "Select scheme", Appearance::project_action_description, "ui"}, error))
 		throw std::runtime_error(error);
 
+	if(!data.registry.add_action({"ui.request_update", DataSchema::null(),
+	                              [this](const DataValue &, std::string &) {
+									  if(project_) project_->request_update();
+
+									  return true;
+								  }, "Update bindings", "Reevaluate active screens without rebuilding", "ui"}, error))
+		throw std::runtime_error(error);
+
 	if(!layout_debug_.install(error))throw std::runtime_error(error);
 }
 
@@ -131,10 +140,11 @@ bool Application::publish_layout_debug(std::string &error)
 bool Application::select_scheme(const std::string &id, std::string &error)
 {
 	if(!appearance.select(id, error, [this](const std::string &name){
-	    return project_ ? project_->display_style(name) : StyleHandle{};
+		return project_ ? project_->display_style(name) : StyleHandle{};
 	})) return false;
+
 	return data.registry.publish("ui.scheme", DataValue::Object{{"id", id},
-	    {"title", appearance.selected_title()}}, error);
+				   {"title", appearance.selected_title()}}, error);
 }
 
 void Application::load_schemes(const std::filesystem::path &path, const std::string &initial)
@@ -142,6 +152,7 @@ void Application::load_schemes(const std::filesystem::path &path, const std::str
 	load_appearance_file(appearance, path, initial, resources_.data(), resources_.size());
 	if(!appearance.install_popup_theme(lv_display_get_default(), fonts_.small()))
 		throw std::runtime_error("Cannot create appearance theme");
+
 	std::string error; if(!select_scheme(initial, error)) throw std::runtime_error(error);
 
 	data.registry.flush();

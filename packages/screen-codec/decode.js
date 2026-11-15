@@ -1,3 +1,4 @@
+import {decodeFormats} from './presentation.js';
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 import {decodeNodeCommands} from './command-stream.js';
@@ -11,11 +12,11 @@ import {widgetCatalog} from './widget-catalog.js';
 import {encodeScreen} from './encode.js';
 import {decodeBindings} from './bindings.js';
 import {decodeViews} from './composition.js';
-export function decodeScreen(bytes,capabilities){
+export function decodeScreen(bytes,capabilities,projectFormats){
  const widgets=widgetCatalog(capabilities);
  const packet=decodeScreenPacket(bytes);
  if(!(packet instanceof Map)||packet.get('v')!==screenContract.version||packet.get('kind')!=='screen'||packet.get('abi')!==screenContract.sha256||packet.get('style_abi')!==contract.sha256)throw Error('Screen packet ABI/version');
- const data=Object.fromEntries(packet);only(data,['v','kind','id','abi','style_abi','name','title','size','theme','styles','root','bindings','events','bindings_version','captions','views_version','views'],'Screen envelope');
+ const data=Object.fromEntries(packet);only(data,['v','kind','id','abi','style_abi','name','title','size','theme','styles','root','bindings','events','bindings_version','captions','views_version','views','formats','updates','updates_version'],'Screen envelope');
  text(data.id,47,'Request ID');
  if(data.captions!==undefined&&!(data.captions instanceof Map))throw Error('Caption metadata');
  const node=wire=>{
@@ -39,5 +40,6 @@ export function decodeScreen(bytes,capabilities){
  const styles={};for(const wire of data.styles??[]){const style=Object.fromEntries(wire);only(style,['id','methods'],'Style definition');text(style.id,63,'Style ID');if(Object.hasOwn(styles,style.id))throw Error('Duplicate style ID');Object.defineProperty(styles,style.id,{enumerable:true,configurable:true,writable:true,value:{props:decodeMethods(style.methods)}});}
  if(data.theme!==undefined&&typeof data.theme!=='boolean')throw Error('Theme boolean');
  const doc={format:'lvgl-screen-draft-1',id:data.name,name:data.title??data.name,size:{width:data.size[0],height:data.size[1]},theme:data.theme===false?'none':'device',styles,root:node(decodeNodeCommands(data.root,widgets,data.captions??new Map())),bindings:[]};
- decodeViews(data,doc);decodeBindings(data,doc,widgets);encodeScreen(doc,data.id,capabilities);return doc;
+ if(data.formats!==undefined)doc.formats=decodeFormats(data.formats);
+ decodeViews(data,doc);decodeBindings(data,doc,widgets);encodeScreen(doc,data.id,capabilities,projectFormats);return doc;
 }

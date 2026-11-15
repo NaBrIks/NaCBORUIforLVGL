@@ -161,6 +161,14 @@ namespace lvgl_cbor
 		}
 
 	}
+	void ScreenRuntime::request_update()
+	{
+		if(!active_ || !impl_) return;
+
+		detail::request_binding_update(impl_->plan);
+		detail::request_view_updates(impl_->plan);
+	}
+
 	void ScreenRuntime::set_active(bool active)
 	{
 		if(busy_ || active_ == active)  return;
@@ -310,7 +318,7 @@ namespace lvgl_cbor
 		}
 
 		detail::DecodeContext execution{plan, resources_, resource_count_, limits_, reply,
-		    validation == ScreenValidation::TrustedEmbedded};
+			                            validation == ScreenValidation::TrustedEmbedded};
 		if(!LVGL_CBOR_MEASURE_PHASE("objects", detail::execute_screen(plan.program, parent, execution, activate)))
 		{
 			if(!reply.error[0])
@@ -328,6 +336,7 @@ namespace lvgl_cbor
 		if(!plan.root->object)
 			return fail("object_deleted_during_views");
 
+		plan.project_formats = resolver_ ? resolver_->project_formats() : nullptr;
 		if(!detail::prepare_bindings(plan, plan.binding_envelope, resources_, resource_count_, limits_, reply))
 			return false;
 

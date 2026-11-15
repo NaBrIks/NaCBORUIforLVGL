@@ -6,7 +6,7 @@ import {widgetCatalog} from './widget-catalog.js';
 import {bindingContract} from './binding-contract.js';
 import {compositionContract} from './composition-contract.js';
 export function offlineCapabilities(){
-  return {format:'lvgl-cbor-capabilities-1',source:'offline',style:contract,screen:screenContract,composition:{version:compositionContract.version,...compositionContract.limits},binding:{version:bindingContract.version,sources:[],actions:[],events:bindingContract.events,limits:bindingContract.limits},availableWidgets:screenContract.widgets.map(w=>w.id),layouts:[0,1,2],resources:[],limits:{stylePacketBytes:contract.maxPacketBytes,screenPacketBytes:screenContract.limits.packetBytes,...screenContract.limits},roundtrip:'canonical-v1'};
+  return {format:'lvgl-cbor-capabilities-1',source:'offline',presentation:{version:1,formats:32,parts:32,arguments:8,textBytes:4096,bytes:16384},style:contract,screen:screenContract,composition:{version:compositionContract.version,...compositionContract.limits},binding:{version:bindingContract.version,sources:[],actions:[],events:bindingContract.events,limits:bindingContract.limits},availableWidgets:screenContract.widgets.map(w=>w.id),layouts:[0,1,2],resources:[],limits:{stylePacketBytes:contract.maxPacketBytes,screenPacketBytes:screenContract.limits.packetBytes,...screenContract.limits},roundtrip:'canonical-v1'};
 }
 export function checkScreenCapabilities(document,capabilities){
  if(!capabilities)return;

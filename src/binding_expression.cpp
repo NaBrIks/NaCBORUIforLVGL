@@ -245,9 +245,18 @@ namespace lvgl_cbor::detail
 
 		const auto &op = std::get<std::string>(field(v, "op")->value);
 		const auto &args = std::get<DataValue::Array>(field(v, "args")->value);
+		auto argument = [&](size_t index) {
+				return evaluate_expression(args[index], r, event, e);
+			};
+		return evaluate_operation(op, args.size(), BindingArguments(argument), e);
+	}
+
+	BindingValue evaluate_operation(const std::string &op, size_t count,
+	    BindingArguments argument, std::string &e)
+	{
 		if(op == "select")
 		{
-			auto test = evaluate_expression(args[0], r, event, e);
+			auto test = argument(0);
 			if(!test.known)
 				return {};
 
@@ -258,15 +267,15 @@ namespace lvgl_cbor::detail
 				return {};
 			}
 
-			return evaluate_expression(args[*b ? 1 : 2], r, event, e);
+			return argument(*b ? 1 : 2);
 		}
 
 		if(op == "and" || op == "or")
 		{
 			bool unknown = false;
-			for(const auto &x : args)
+			for(size_t index = 0; index < count; ++index)
 			{
-				auto v = evaluate_expression(x, r, event, e);
+				auto v = argument(index);
 				if(!v.known)
 				{
 					unknown = true;
@@ -289,7 +298,7 @@ namespace lvgl_cbor::detail
 			return unknown ? BindingValue{} : BindingValue{true, op == "and"};
 		}
 
-		auto a = evaluate_expression(args[0], r, event, e);
+		auto a = argument(0);
 		if(!a.known)
 			return {};
 
@@ -317,7 +326,7 @@ namespace lvgl_cbor::detail
 			return num(std::round(x), e);
 		}
 
-		auto b = evaluate_expression(args[1], r, event, e);
+		auto b = argument(1);
 		if(!b.known)
 			return {};
 

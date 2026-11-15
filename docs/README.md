@@ -22,6 +22,7 @@
 - [Модель экрана](readme_screen_model.ru.md) · [Исполнитель экранов](readme_screen_runtime.ru.md)
 - [Проекты, сохранение и предпросмотр](readme_projects.ru.md)
 - [Вложенные страницы и навигация](readme_page_composition.ru.md)
+- [Общие форматы и условия](readme_presentations.ru.md) · [EN](readme_presentations.md)
 - [Биндинги и события](readme_bindings.ru.md) · [Каталог данных и история](readme_data_catalog.ru.md)
 - [Схемы и стек стилей](readme_appearance.ru.md) · [Нативные компоненты](readme_native_components.ru.md)
 - [Протокол стилей](readme_style_protocol.ru.md) · [Индексы ABI](readme_style_indices.ru.md)

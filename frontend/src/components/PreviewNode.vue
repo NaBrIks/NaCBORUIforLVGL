@@ -13,7 +13,7 @@ const {families}=useRuntimeCapabilities();
 const project=inject('lvgl-project',null),projectStyles=computed(()=>project?.workspace.project.value.styles??{});
 const family=computed(()=>families.value.find(w=>w.name===props.node.type));
 const custom=computed(()=>!!family.value?.abi||props.node.type.includes(':'));
-const liveData=inject('lvgl-live-data',null),live=computed(()=>previewBindings(props.node,liveData?.sources.value??[],family.value));
+const liveData=inject('lvgl-live-data',null),live=computed(()=>previewBindings(props.node,liveData?.sources.value??[],family.value,props.screen?.formats??{},project?.workspace.project.value.formats??{}));
 const composition=inject('lvgl-composition-preview',null),states=computed(()=>composition?.composition.value.checked(props.instance,props.node)?['CHECKED']:[]);
 const style=computed(()=>{const value=previewStyle(props.node,{...props,states:states.value,projectStyles:projectStyles.value,nativeSize:family.value?.preview});if(props.mounted&&props.mountSizing==='design'){value.width=props.screen.size.width+'px';value.height=props.screen.size.height+'px';}return value;});
 const slot=computed(()=>props.instance?.views[props.node.id]),selectedHere=computed(()=>composition?composition.selection.value?.instance===props.instance?.id&&composition.selection.value?.node===props.node.id:props.selected===props.node.id);

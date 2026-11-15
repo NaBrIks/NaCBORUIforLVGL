@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "envelope": "updates_version:1, updates:[{node,method,program}], formats:{name:bytes}",
+  "projectFormats": "manifest CBOR formats map",
+  "expressionOpcodes": {"literal":0,"source":1,"array":2,"object":3,"format":5,"eq":10,"ne":11,"lt":12,"le":13,"gt":14,"ge":15,"and":16,"or":17,"not":18,"select":19,"add":20,"sub":21,"mul":22,"div":23,"round":24},
+  "formatHeader": "[unknown,commands]",
+  "formatCommands": {"literal":"[0,text]","number":"[1,arg,scale,offset,step,low|null,high|null,precision,trim]","scalar":"[2,arg]"},
+  "numericOrder": ["scale", "offset", "step", "clamp", "precision", "trim"],
+  "limits": {"formats":32,"parts":32,"arguments":8,"bytes":16384,"textBytes":4096},
+  "evolution": "Append-only opcodes. Incompatible changes require a new version. Existing binding-api-v1 operator semantics apply."
+}

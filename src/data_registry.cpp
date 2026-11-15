@@ -349,6 +349,12 @@ namespace lvgl_cbor
 		return s.state == DataState::Known ? data_path(s.value, path) : nullptr;
 	}
 
+	uint64_t DataRegistry::source_revision(const std::string &name) const
+	{
+		auto found = impl_->sources.find(name);
+		return found == impl_->sources.end() ? 0 : found->second.committed->revision;
+	}
+
 	uint64_t DataRegistry::revision() const
 	{
 		return impl_->revision;

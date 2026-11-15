@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 #include "project_internal.hpp"
+#include "lvgl_cbor/format_registry.hpp"
 #include <atomic>
 #include "cbor_reader.hpp"
 #include <algorithm>
@@ -82,6 +83,7 @@ namespace lvgl_cbor
 		std::vector<ScreenViewStatus> displayed_views;
 		struct Presentation : ScreenResolver {
 			ProjectBundle bundle;
+			FormatRegistry formats;
 			StyleService styles;
 			ScreenRuntime runtime;
 			std::function<void()> changed;
@@ -90,6 +92,19 @@ namespace lvgl_cbor
 			  : bundle(std::move(project)), styles(r, n, 128),
 			    runtime(r, n, {}, &styles, ScreenStyleRetention::Release, registry, data, this, {}, viewport)
 			{
+			}
+
+			const FormatRegistry *project_formats() const override
+			{
+				return &formats;
+			}
+
+			bool prepare_formats(std::string &error)
+			{
+				CborParser parser; CborValue metadata, definitions;
+				if(!project_detail::map(bundle.manifest, parser, metadata)) return false;
+
+				return !detail::field(metadata, "formats", definitions) || formats.load(definitions, error);
 			}
 
 			bool resolve_screen(const std::string &name, const uint8_t *&bytes, size_t &size) const override
@@ -235,6 +250,12 @@ namespace lvgl_cbor
 			const auto bytes = document->bytes;
 			const auto screen_name = document->name, shown_revision = fingerprint(encode_project(bundle));
 			auto next = std::make_unique<Presentation>(std::move(bundle), resources, count, registry, data, viewport);
+			std::string format_error;
+			if(!next->prepare_formats(format_error))
+			{
+				std::snprintf(reply.error, sizeof(reply.error), "%s", format_error.c_str()); return false;
+			}
+
 			StyleRuntime compiler(nullptr, resources, count, &next->styles);
 			for(const auto &style : next->bundle.styles)
 			{
@@ -491,6 +512,11 @@ namespace lvgl_cbor
 	bool ProjectService::layout_debug() const
 	{
 		return impl_->layout_debug;
+	}
+
+	void ProjectService::request_update()
+	{
+		if(impl_->presentation) impl_->presentation->runtime.request_update();
 	}
 
 	lv_obj_t *ProjectService::root() const

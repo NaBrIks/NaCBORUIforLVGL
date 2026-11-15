@@ -425,6 +425,16 @@ namespace lvgl_cbor::detail
 		plan.views.reset();
 	}
 
+	void request_view_updates(ScreenPlan &plan)
+	{
+		if(!plan.views) return;
+
+		auto views = plan.views;
+		for(auto &slot : views->slots)
+			for(auto &page : slot->pages)
+				if(page.runtime && page.runtime->active()) page.runtime->request_update();
+	}
+
 	void activate_views(ScreenPlan &plan, bool active)
 	{
 		if(plan.views) { auto views = plan.views; views->activate(active); }
@@ -524,7 +534,6 @@ namespace lvgl_cbor::detail
 
 } // namespace lvgl_cbor::detail
 
-
 #else
 namespace lvgl_cbor::detail
 {
@@ -548,6 +557,10 @@ namespace lvgl_cbor::detail
 	}
 
 	void deactivate_views(ScreenPlan &)
+	{
+	}
+
+	void request_view_updates(ScreenPlan &)
 	{
 	}
 
@@ -581,5 +594,6 @@ namespace lvgl_cbor::detail
 	void collect_view_status(const ScreenPlan &, std::vector<ScreenViewStatus> &)
 	{
 	}
+
 }
 #endif

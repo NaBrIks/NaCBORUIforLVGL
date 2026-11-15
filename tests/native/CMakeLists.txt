@@ -60,7 +60,7 @@ target_sources(project_service_tests PRIVATE "${ROOT}/src/project_catalog_store.
 target_include_directories(project_service_tests PRIVATE "${ROOT}/include")
 target_link_libraries(project_service_tests PRIVATE lvgl::lvgl cbor)
 
-set(BINDING_SOURCES "${ROOT}/src/data_value.cpp" "${ROOT}/src/data_registry.cpp" "${ROOT}/src/data_catalog.cpp" "${ROOT}/src/binding_expression.cpp" "${ROOT}/src/screen_bindings.cpp" "${ROOT}/src/screen_views.cpp")
+set(BINDING_SOURCES "${ROOT}/src/data_value.cpp" "${ROOT}/src/data_registry.cpp" "${ROOT}/src/data_catalog.cpp" "${ROOT}/src/binding_expression.cpp" "${ROOT}/src/update_program.cpp" "${ROOT}/src/format_registry.cpp" "${ROOT}/src/screen_bindings.cpp" "${ROOT}/src/screen_views.cpp")
 foreach(target screen_runtime_tests style_service_tests native_widget_tests project_service_tests)
   target_sources(${target} PRIVATE ${BINDING_SOURCES})
 endforeach()

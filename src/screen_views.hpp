@@ -21,6 +21,7 @@ namespace lvgl_cbor::detail
 	bool prepare_views(ScreenPlan &, const CborValue &, ScreenRuntime &, ScreenReply &,
 	    const std::vector<ScreenViewSelection> &);
 	void deactivate_views(ScreenPlan &);
+	void request_view_updates(ScreenPlan &);
 	void activate_views(ScreenPlan &, bool);
 	std::function<void()> navigation(ScreenPlan &, ScreenNode &, const std::string &,
 	    const std::string &, std::string &);

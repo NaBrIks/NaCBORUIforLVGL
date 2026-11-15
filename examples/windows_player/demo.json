@@ -37,6 +37,9 @@
             },
             {
               "fr": 1
+            },
+            {
+              "fr": 1
             }
           ],
           "grid_row_dsc_array": [
@@ -64,7 +67,7 @@
               "border_width": 0,
               "radius": 0,
               "grid_cell_column_pos": 0,
-              "grid_cell_column_span": 4,
+              "grid_cell_column_span": 5,
               "grid_cell_row_pos": 0,
               "grid_cell_row_span": 1,
               "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
@@ -165,7 +168,7 @@
               "border_width": 0,
               "radius": 0,
               "grid_cell_column_pos": 0,
-              "grid_cell_column_span": 4,
+              "grid_cell_column_span": 5,
               "grid_cell_row_pos": 1,
               "grid_cell_row_span": 1,
               "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
@@ -191,6 +194,10 @@
                 },
                 {
                   "screen": "settings",
+                  "retention": "cache"
+                },
+                {
+                  "screen": "formats",
                   "retention": "cache"
                 }
               ],
@@ -558,6 +565,95 @@
                   "view": "content",
                   "screen": "settings"
                 }
+              }
+            ]
+          },
+          {
+            "id": "go_formats",
+            "type": "button",
+            "props": {
+              "text": "Форматы"
+            },
+            "style": {
+              "width": {
+                "pct": 100
+              },
+              "height": {
+                "pct": 100
+              },
+              "text_font": "ui_20",
+              "grid_cell_column_pos": 4,
+              "grid_cell_column_span": 1,
+              "grid_cell_row_pos": 2,
+              "grid_cell_row_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_STRETCH"
+            },
+            "children": [],
+            "events": [
+              {
+                "event": "clicked",
+                "navigate": {
+                  "view": "content",
+                  "screen": "formats"
+                }
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
               }
             ]
           }
@@ -3774,7 +3870,2119 @@
           }
         ]
       }
+    },
+    "formats": {
+      "format": "lvgl-screen-draft-1",
+      "id": "formats",
+      "name": "Общие форматы и условия",
+      "size": {
+        "width": 800,
+        "height": 408
+      },
+      "styles": {},
+      "formats": {
+        "kpa": {
+          "parts": [
+            {
+              "arg": 0,
+              "kind": "number",
+              "scale": 0.001,
+              "step": 0.5,
+              "clamp": [
+                0,
+                500
+              ],
+              "decimals": 2,
+              "trim": true
+            },
+            " kPa | ",
+            {
+              "arg": 1,
+              "kind": "number",
+              "decimals": 1
+            },
+            " °C | ",
+            {
+              "arg": 2,
+              "kind": "text"
+            }
+          ],
+          "unknown": "Нет данных"
+        }
+      },
+      "root": {
+        "id": "root",
+        "type": "obj",
+        "props": {},
+        "style": {
+          "layout": "LV_LAYOUT_GRID",
+          "grid_column_dsc_array": [
+            {
+              "fr": 1
+            },
+            {
+              "fr": 1
+            },
+            {
+              "fr": 1
+            },
+            {
+              "fr": 1
+            }
+          ],
+          "grid_row_dsc_array": [
+            24,
+            30,
+            30,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24,
+            24
+          ],
+          "pad_all": 4,
+          "pad_row": 1,
+          "pad_column": 2,
+          "border_width": 0,
+          "radius": 0,
+          "text_font": "ui_14"
+        },
+        "styles": [
+          {
+            "ref": "global-static:ui.canvas",
+            "part": "MAIN",
+            "state": []
+          }
+        ],
+        "children": [
+          {
+            "id": "title",
+            "type": "label",
+            "props": {
+              "text": "Давление, температура, состояние — один общий формат"
+            },
+            "style": {
+              "grid_cell_row_pos": 0,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": []
+          },
+          {
+            "id": "sample_0",
+            "type": "button",
+            "props": {
+              "text": "235000 int"
+            },
+            "style": {
+              "grid_cell_row_pos": 1,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "action": "demo.sample",
+                "args": {
+                  "literal": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "sample_1",
+            "type": "button",
+            "props": {
+              "text": "235000 double"
+            },
+            "style": {
+              "grid_cell_row_pos": 1,
+              "grid_cell_column_pos": 1,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "action": "demo.sample",
+                "args": {
+                  "literal": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "sample_2",
+            "type": "button",
+            "props": {
+              "text": "310000 / тревога"
+            },
+            "style": {
+              "grid_cell_row_pos": 1,
+              "grid_cell_column_pos": 2,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "action": "demo.sample",
+                "args": {
+                  "literal": 2
+                }
+              }
+            ]
+          },
+          {
+            "id": "sample_3",
+            "type": "button",
+            "props": {
+              "text": "Нет данных"
+            },
+            "style": {
+              "grid_cell_row_pos": 1,
+              "grid_cell_column_pos": 3,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "action": "demo.sample",
+                "args": {
+                  "literal": 3
+                }
+              }
+            ]
+          },
+          {
+            "id": "units_0",
+            "type": "button",
+            "props": {
+              "text": "bar / °C"
+            },
+            "style": {
+              "grid_cell_row_pos": 2,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "write": {
+                  "source": "demo.choice"
+                },
+                "value": {
+                  "literal": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "units_1",
+            "type": "button",
+            "props": {
+              "text": "psi / °F"
+            },
+            "style": {
+              "grid_cell_row_pos": 2,
+              "grid_cell_column_pos": 1,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "write": {
+                  "source": "demo.choice"
+                },
+                "value": {
+                  "literal": 1
+                }
+              }
+            ]
+          },
+          {
+            "id": "units_2",
+            "type": "button",
+            "props": {
+              "text": "kPa / шаг 0.5"
+            },
+            "style": {
+              "grid_cell_row_pos": 2,
+              "grid_cell_column_pos": 2,
+              "grid_cell_column_span": 1,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "write": {
+                  "source": "demo.choice"
+                },
+                "value": {
+                  "literal": 2
+                }
+              }
+            ]
+          },
+          {
+            "id": "reading_0",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 3,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_1",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 4,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_2",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 5,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_3",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 6,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_4",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 7,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_5",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 8,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_6",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 9,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_7",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 10,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_8",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 11,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "reading_9",
+            "type": "label",
+            "props": {
+              "text": "--"
+            },
+            "style": {
+              "grid_cell_row_pos": 12,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": [],
+            "presentations": [
+              {
+                "method": "text",
+                "value": [
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "pressure"
+                    ]
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "temperature"
+                    ]
+                  },
+                  {
+                    "op": "select",
+                    "args": [
+                      {
+                        "source": "demo.measurement",
+                        "path": [
+                          "alarm"
+                        ]
+                      },
+                      {
+                        "literal": "ТРЕВОГА"
+                      },
+                      {
+                        "literal": "Норма"
+                      }
+                    ]
+                  }
+                ],
+                "format": {
+                  "op": "select",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "source": "demo.choice"
+                        },
+                        {
+                          "literal": 0
+                        }
+                      ]
+                    },
+                    {
+                      "literal": "project:metric"
+                    },
+                    {
+                      "op": "select",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "source": "demo.choice"
+                            },
+                            {
+                              "literal": 1
+                            }
+                          ]
+                        },
+                        {
+                          "literal": "project:imperial"
+                        },
+                        {
+                          "literal": "screen:kpa"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "scope": "common",
+                "method": "state",
+                "value": [
+                  {
+                    "literal": 4
+                  },
+                  {
+                    "source": "demo.measurement",
+                    "path": [
+                      "alarm"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "styles": [
+              {
+                "ref": "global-static:ui.text",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "note",
+            "type": "label",
+            "props": {
+              "text": "int и double дают одинаковый текст. Условия выбирают формат и состояние."
+            },
+            "style": {
+              "grid_cell_row_pos": 13,
+              "grid_cell_column_pos": 0,
+              "grid_cell_column_span": 4,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0,
+              "border_width": 0
+            },
+            "children": []
+          },
+          {
+            "id": "refresh",
+            "type": "button",
+            "props": {
+              "text": "Обновить"
+            },
+            "style": {
+              "grid_cell_row_pos": 2,
+              "grid_cell_column_pos": 3,
+              "grid_cell_x_align": "LV_GRID_ALIGN_STRETCH",
+              "grid_cell_y_align": "LV_GRID_ALIGN_CENTER",
+              "height": 24,
+              "pad_all": 0,
+              "radius": 0
+            },
+            "styles": [
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": []
+              },
+              {
+                "ref": "global-static:ui.button_pressed",
+                "part": "MAIN",
+                "state": [
+                  "PRESSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_disabled",
+                "part": "MAIN",
+                "state": [
+                  "DISABLED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button",
+                "part": "MAIN",
+                "state": [
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.button_focus",
+                "part": "MAIN",
+                "state": [
+                  "CHECKED",
+                  "FOCUSED"
+                ]
+              },
+              {
+                "ref": "global-static:ui.focus_outline",
+                "part": "MAIN",
+                "state": [
+                  "FOCUS_KEY"
+                ]
+              }
+            ],
+            "events": [
+              {
+                "event": "clicked",
+                "action": "ui.request_update",
+                "args": {
+                  "literal": null
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   },
-  "styles": {}
+  "styles": {},
+  "formats": {
+    "metric": {
+      "parts": [
+        {
+          "arg": 0,
+          "kind": "number",
+          "scale": 1e-05,
+          "decimals": 2
+        },
+        " bar | ",
+        {
+          "arg": 1,
+          "kind": "number",
+          "decimals": 1
+        },
+        " °C | ",
+        {
+          "arg": 2,
+          "kind": "text"
+        }
+      ],
+      "unknown": "Нет данных"
+    },
+    "imperial": {
+      "parts": [
+        {
+          "arg": 0,
+          "kind": "number",
+          "scale": 0.00014503773773,
+          "decimals": 1
+        },
+        " psi | ",
+        {
+          "arg": 1,
+          "kind": "number",
+          "scale": 1.8,
+          "offset": 32,
+          "decimals": 1
+        },
+        " °F | ",
+        {
+          "arg": 2,
+          "kind": "text"
+        }
+      ],
+      "unknown": "Нет данных"
+    }
+  }
 }

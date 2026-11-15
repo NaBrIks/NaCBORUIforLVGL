@@ -241,6 +241,8 @@ namespace lvgl_cbor
 		bool load_screen(const std::string &name, ScreenReply &);
 		// Rebuild the saved project while preserving valid active view selections.
 		bool refresh(ScreenReply &);
+		// Reevaluate active binding rules without rebuilding the screen.
+		void request_update();
 		bool preview(ProjectBytes complete_project, const std::string &screen, ScreenReply &);
 		lv_obj_t *root() const;
 		// Resolve a style of the displayed project in the serialized LVGL context.

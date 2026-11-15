@@ -126,9 +126,9 @@ namespace lvgl_cbor
 			    64) || screen_abi != screen_contract_sha256 || style_abi != contract_sha256)
 				return fail(error, "project_manifest_abi");
 
-			const char *manifest_keys[]{"id", "name", "entry", "description", "requirements"};
+			const char *manifest_keys[]{"id", "name", "entry", "description", "requirements", "formats"};
 			const char *requirement_keys[]{"screenABI", "styleABI"};
-			if(!detail::keys(metadata, manifest_keys, 5) || !detail::keys(requirements, requirement_keys, 2))
+			if(!detail::keys(metadata, manifest_keys, 6) || !detail::keys(requirements, requirement_keys, 2))
 				return fail(error, "project_manifest_keys");
 
 			if(!collection(root, "screens", bytes, out.screens, limits, overlay) || !collection(root, "styles", bytes,

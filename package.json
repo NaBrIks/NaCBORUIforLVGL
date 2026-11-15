@@ -30,7 +30,8 @@
     "player:test-native-view": "node examples/windows_player/test-native-view.mjs",
     "player:test-base-migration": "node examples/windows_player/test-base-migration.mjs",
     "designer:tools": "node tools/designer/browser-tools/build.mjs",
-    "player:test-designer-direct": "node examples/windows_player/test-designer-direct.mjs"
+    "player:test-designer-direct": "node examples/windows_player/test-designer-direct.mjs",
+    "player:test-presentations": "node examples/windows_player/test-presentations.mjs"
   },
   "license": "MIT",
   "description": "CBOR-based UI definitions for LVGL"

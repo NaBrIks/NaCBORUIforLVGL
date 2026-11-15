@@ -197,6 +197,7 @@ namespace lvgl_cbor
 		bool invoke(const std::string &, const DataValue &, std::string &);
 		bool write(const std::string &, const DataPath &, const DataValue &, std::string &);
 		uint64_t revision() const;
+		uint64_t source_revision(const std::string &) const;
 		uint64_t catalog_revision() const;
 		// Build in the UI context; immutable shared records can then be queried from HTTP.
 		DataView view() const;

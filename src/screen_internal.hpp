@@ -26,6 +26,7 @@ namespace lvgl_cbor::detail
 		CborValue program{};
 		CborValue binding_envelope{};
 		DataRegistry *data{};
+		const FormatRegistry *project_formats{};
 		std::shared_ptr<ScreenBindings> bindings;
 		std::shared_ptr<ScreenViews> views;
 		WidgetStorage widget_storage;

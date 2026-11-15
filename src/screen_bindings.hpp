@@ -5,6 +5,7 @@
 namespace lvgl_cbor::detail
 {
 	struct ScreenBindings;
+	void request_binding_update(ScreenPlan &);
 	void deactivate_bindings(ScreenPlan &);
 	void activate_bindings(ScreenPlan &, bool);
 	bool prepare_bindings(ScreenPlan &, const CborValue &, const Resource *, size_t,

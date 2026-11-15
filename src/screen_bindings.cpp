@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Oleg Kozhevnikov
 #include "screen_bindings.hpp"
+#include "update_program.hpp"
 #include "cbor_reader.hpp"
 #include <cstdio>
 #if !defined(LVGL_CBOR_HAS_DATA_BINDINGS) || LVGL_CBOR_HAS_DATA_BINDINGS
@@ -179,6 +180,10 @@ namespace lvgl_cbor::detail
 			ScreenNode *node{};
 			uint16_t method{};
 			DataValue expression;
+			UpdateProgram program;
+			std::vector<std::string> dependencies;
+			uint64_t revision{};
+			bool dirty = true;
 			bool formatted{};
 			DataValue::Object format;
 			WidgetStorage storage;
@@ -197,6 +202,8 @@ namespace lvgl_cbor::detail
 			ScreenNode *node;
 			std::weak_ptr<ScreenBindings> owner;
 		};
+		FormatRegistry formats;
+		const FormatRegistry *project_formats{};
 		DataRegistry &data;
 		const Resource *resources;
 		size_t resource_count, max_bytes;
@@ -414,8 +421,18 @@ namespace lvgl_cbor::detail
 				if(!r->node->object)
 					continue;
 
+				uint64_t revision = 0;
+				for(const auto &source : r->dependencies)
+					revision = std::max(revision, data.source_revision(source));
+				if(!r->force && !r->dirty && revision <= r->revision) continue;
+
+				r->revision = revision;
+				r->dirty = false;
+				const bool force = r->force;
+				r->force = false;
 				std::string error;
-				auto v = evaluate_expression(r->expression, data, nullptr, error);
+				auto v = r->program.bytes.empty() ? evaluate_expression(r->expression, data, nullptr, error)
+				    : r->program.evaluate(data, formats, project_formats, error);
 				if(!error.empty())
 				{
 					data.binding_error(error);
@@ -446,7 +463,7 @@ namespace lvgl_cbor::detail
 					continue;
 				}
 
-				if(!r->force && bytes == r->cache)
+				if(!force && bytes == r->cache)
 					continue;
 
 				CborParser parser;
@@ -488,6 +505,16 @@ namespace lvgl_cbor::detail
 		}
 
 	};
+	void request_binding_update(ScreenPlan &plan)
+	{
+		auto session = plan.bindings;
+		if(!session || !session->active || session->paused) return;
+
+		for(auto &rule : session->rules)
+			rule->dirty = true;
+		session->data.request(session->subscription);
+	}
+
 	void deactivate_bindings(ScreenPlan &plan)
 	{
 		if(plan.bindings)
@@ -524,7 +551,15 @@ namespace lvgl_cbor::detail
 		else if(!bindings.empty() || !events.empty())
 			return fail("bindings_version_required");
 
-		if(bindings.empty() && events.empty())
+		FormatRegistry local_formats; CborValue formats;
+		if(detail::field(map, "formats", formats) && !local_formats.load(formats, error)) return fail(error);
+
+		CborValue updates;
+		const bool has_updates = detail::field(map, "updates", updates);
+		CborValue orphan_version;
+		if(!has_updates && detail::field(map, "updates_version", orphan_version)) return fail("updates_envelope");
+
+		if(bindings.empty() && events.empty() && !has_updates)
 			return true;
 
 		if(!plan.data)
@@ -532,6 +567,8 @@ namespace lvgl_cbor::detail
 
 		auto session =
 		    std::make_shared<ScreenBindings>(*plan.data, resources, resource_count, limits.text_bytes);
+		session->project_formats = plan.project_formats;
+		session->formats = std::move(local_formats);
 		std::set<std::string> dependencies;
 		std::set<std::pair<ScreenNode *, uint16_t> > targets;
 		std::set<ScreenNode *> hooks;
@@ -546,13 +583,16 @@ namespace lvgl_cbor::detail
 			    *opcode > 65535 || !value || !targets.emplace(node, uint16_t(*opcode)).second)
 				return fail("binding_target");
 
-			if(!validate_expression(*value, *plan.data, false, dependencies, error))
+			std::set<std::string> rule_dependencies;
+			if(!validate_expression(*value, *plan.data, false, rule_dependencies, error))
 				return fail(error);
 
 			auto rule = std::make_unique<ScreenBindings::Rule>();
 			rule->node = node;
 			rule->method = uint16_t(*opcode);
 			rule->expression = *value;
+			rule->dependencies.assign(rule_dependencies.begin(), rule_dependencies.end());
+			dependencies.insert(rule_dependencies.begin(), rule_dependencies.end());
 			if(auto f = field(entry, "format"))
 			{
 				if(!only(*f, {"precision", "prefix", "suffix", "unknown"}))
@@ -580,6 +620,43 @@ namespace lvgl_cbor::detail
 			hooks.insert(node);
 			session->rules.push_back(std::move(rule));
 		}
+		if(has_updates)
+		{
+			CborValue item, update_version_value; size_t count; int64_t update_version;
+			if(!detail::field(map, "updates_version", update_version_value) || !detail::integer(update_version_value,
+			    update_version) || update_version != 1 || !cbor_value_is_array(&updates) ||
+			    cbor_value_get_array_length(&updates,
+			    &count) != CborNoError || count + bindings.size() > binding_contract::bindings ||
+			    cbor_value_enter_container(&updates, &item) != CborNoError) return fail("updates_envelope");
+
+			for(size_t index = 0; index < count; ++index)
+			{
+				const char *keys[]{"node", "method", "program"}; CborValue value, method, program; char name[64];
+				int64_t opcode;
+				if(!detail::keys(item, keys, 3) || !detail::field(item, "node", value) || !detail::text(value, name,
+				    sizeof(name)) ||
+				    !detail::field(item, "method", method) || !detail::integer(method,
+				    opcode) || opcode < 4 || opcode > 65535 ||
+				    !detail::field(item, "program", program)) return fail("update_target");
+
+				auto *node = find_node(plan.root.get(), name);
+				if(!node || !node->object || !targets.emplace(node, uint16_t(opcode)).second)
+					return fail("update_target");
+
+				auto rule = std::make_unique<ScreenBindings::Rule>(); rule->node = node;
+				rule->method = uint16_t(opcode);
+				std::set<std::string> rule_dependencies;
+				if(!rule->program.load(program, *plan.data, session->formats, session->project_formats,
+				    rule_dependencies, error))
+					return fail(error);
+
+				rule->dependencies.assign(rule_dependencies.begin(), rule_dependencies.end());
+				dependencies.insert(rule->dependencies.begin(), rule->dependencies.end());
+				hooks.insert(node); session->rules.push_back(std::move(rule));
+				if(cbor_value_advance(&item) != CborNoError) return fail("update_truncated");
+			}
+		}
+
 		for(auto &entry : events)
 		{
 			auto name = string(field(entry, "node")), event = string(field(entry, "event"));
@@ -667,10 +744,13 @@ namespace lvgl_cbor::detail
 
 } // namespace lvgl_cbor::detail
 
-
 #else
 namespace lvgl_cbor::detail
 {
+	void request_binding_update(ScreenPlan &)
+	{
+	}
+
 	void deactivate_bindings(ScreenPlan &)
 	{
 	}
@@ -682,7 +762,7 @@ namespace lvgl_cbor::detail
 	bool prepare_bindings(ScreenPlan &, const CborValue &map, const Resource *, size_t,
 	    const ScreenLimits &, ScreenReply &reply)
 	{
-		for(const char *key : {"bindings", "events"})
+		for(const char *key : {"bindings", "events", "updates"})
 		{
 			CborValue value, items;
 			if(field(map, key, value) && (!cbor_value_is_array(&value) ||
@@ -694,5 +774,6 @@ namespace lvgl_cbor::detail
 		}
 		return true;
 	}
+
 }
 #endif
