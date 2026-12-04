@@ -235,3 +235,24 @@ and calls use the same existing Designer session, WebView codecs and target
 permissions. Keep the listener opt-in. Do not add a separate process or enable
 MCP/JSON on firmware for this purpose. External agents get the same English
 authoring instructions from `get_authoring_instructions`.
+
+## Stock authoring acceptance — owner decision 2026-11-16
+
+For demo authoring and Designer acceptance on Windows or Android, use only
+the prompts, attachments, catalogs and tools that the tested model receives
+through the actual session. Author JSON directly using the target's published
+contract. Apply and verify it through the available Designer, editor, Direct API
+or MCP operations for that scenario. No custom generators (.mjs included),
+shell scripts, local source or firmware edits, or out-of-band writes to complete
+the model's task. Replaying an externally generated layout is build/runtime
+verification and cannot count as a model authoring result.
+
+Keep authoring requests and payloads small. Inspect a screen outline or one
+node when available, and prefer separate screen, style and node edits using
+the advertised operations. For new compositions, create referenced documents
+before wiring navigation. Read back each saved change and use the stock preview
+to check what is displayed. Use a whole-project operation when the contract
+requires it. If a necessary operation is missing, or a model cannot complete
+a step, record the exact blocker so we can evaluate the model, prompt and tool
+contract without obscuring the result with a workaround. Stock codecs and
+build tooling retain their usual role in production and fixture builds.

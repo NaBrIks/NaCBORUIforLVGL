@@ -28,3 +28,16 @@ coordinates to run Radar → FLT → LCD → LED → LCD → STD. STD restored R
 The board’s LVGL frames confirmed the change in digit and background colors.
 Diagnostics reported zero binding errors and the same boot ID throughout.
 Physical LCD output is verified separately at the panel.
+
+## Designer authoring check
+
+Run this check using the same instructions and tools exposed to the model in
+Designer on the tested platform. Author the cockpit, LCD/LED readouts and
+styles directly as small JSON documents. Save each through the supported
+document operations, wire navigation after the referenced screens exist,
+and verify in the stock LVGL preview. Record any step the model cannot
+complete or any required operation the target lacks.
+
+The existing cockpit generator and native fixtures demonstrate build and
+runtime behavior. They are outside the model authoring check. Do not use
+external generators, shell scripts or firmware changes to produce its result.

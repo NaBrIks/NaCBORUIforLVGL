@@ -39,3 +39,10 @@ Keep the shared JS codec and Razor/C# editing logic, reuse the existing session,
 and preserve Windows/Android. Studio keeps LVGL in the center and uses reusable
 edge docks for its tools. Its property inspector follows the web editor's shared
 metadata and uses the target's published resource catalog for fonts.
+
+When validating authoring, restrict the test to what the selected model can
+access in its actual Designer session. Follow the root AGENTS.md stock
+authoring acceptance rules. Prefer small screen, style and node operations
+available in the tool catalog. Record missing operations and model failures
+at the step where they occur. External generators and shell or source edits
+cannot be used to finish the test scenario.
