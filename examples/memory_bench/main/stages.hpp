@@ -17,11 +17,8 @@
 #include "lvgl_cbor/project_service.hpp"
 #endif
 #if BENCH_PROFILE >= 10
-#include "esp_event.h"
-#include "esp_netif.h"
-#include "esp_wifi.h"
+#include "demo_station.hpp"
 #include "nvs_flash.h"
-#include "freertos/event_groups.h"
 #if __has_include("wifi_secret.hpp")
 #include "wifi_secret.hpp"
 #else
@@ -137,55 +134,34 @@ namespace
 #endif
 
 #if BENCH_PROFILE >= 10
-	EventGroupHandle_t network{};
-	constexpr EventBits_t has_ip = 1;
-
-	void network_event(void *, esp_event_base_t base, int32_t id, void *)
-	{
-		if(base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED))
-			(void)esp_wifi_connect();
-
-		if(base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) xEventGroupSetBits(network, has_ip);
-	}
+	DemoStation station;
 
 	bool start_wifi(void (*mark)(const char *))
 	{
-		ESP_ERROR_CHECK(nvs_flash_init());
-		ESP_ERROR_CHECK(esp_netif_init());
-		ESP_ERROR_CHECK(esp_event_loop_create_default());
-		auto *netif = esp_netif_create_default_wifi_sta();
-		network = xEventGroupCreate();
-		if(!netif || !network) std::abort();
-
-		mark("netif_ready");
-		wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
-		ESP_ERROR_CHECK(esp_wifi_init(&init));
-		mark("wifi_initialized");
-		ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-		ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-		const bool credentials = STYLE_LAB_WIFI_SSID[0] != '\0';
-		if(credentials)
+		if(nvs_flash_init() != ESP_OK)
 		{
-			wifi_config_t config{};
-			strlcpy(reinterpret_cast<char *>(config.sta.ssid), STYLE_LAB_WIFI_SSID, sizeof(config.sta.ssid));
-			strlcpy(reinterpret_cast<char *>(config.sta.password), STYLE_LAB_WIFI_PASSWORD, sizeof(config.sta.password));
-			ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &config));
-			ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, network_event, nullptr));
-			ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, network_event, nullptr));
+			ESP_LOGW("memory_bench", "NVS unavailable, continuing offline");
+			return false;
 		}
 
-		ESP_ERROR_CHECK(esp_wifi_start());
-		mark("wifi_started");
-		if(!credentials) return false;
+		if(!station.start("memory_bench", STYLE_LAB_WIFI_SSID, STYLE_LAB_WIFI_PASSWORD, mark) ||
+		    !station.has_profiles()) return false;
 
-		const auto ready = xEventGroupWaitBits(network, has_ip, pdFALSE, pdFALSE, pdMS_TO_TICKS(20000));
-		if(!(ready & has_ip)) return false;
+		// Bound only the startup measurement. The manager continues to reconnect.
+		const auto deadline = esp_timer_get_time() + 20000000;
+		do {
+			station.poll();
+			if(station.link().connected)
+			{
+				std::printf("BENCH_IP %s\n", station.link().ip.c_str());
+				mark("wifi_connected");
+				return true;
+			}
 
-		esp_netif_ip_info_t address{};
-		ESP_ERROR_CHECK(esp_netif_get_ip_info(netif, &address));
-		std::printf("BENCH_IP " IPSTR "\n", IP2STR(&address.ip));
-		mark("wifi_connected");
-		return true;
+			vTaskDelay(pdMS_TO_TICKS(50));
+		} while(esp_timer_get_time() < deadline);
+
+		return false;
 	}
 #endif
 

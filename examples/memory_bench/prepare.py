@@ -24,6 +24,8 @@ if formatter is not None:
 if profile == 14:
     arguments += f" -DBENCH_APP_STREAMS={app_streams}"
 environment = env.subst("$PIOENV")
+if (10 <= profile <= 13) != (10 <= int(default) <= 13):
+    raise ValueError("Use a network environment for Wi-Fi stages and a non-network environment for other stages")
 phase_optimizations = {"phases-og": "DEBUG", "phases-os": "SIZE", "phases-o2": "PERF"}
 if environment in phase_optimizations:
     if profile not in (2, 4):

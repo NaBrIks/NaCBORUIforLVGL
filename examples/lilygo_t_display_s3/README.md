@@ -60,11 +60,15 @@ flash step in the build helper.
 ## Optional Wi-Fi and WebSocket
 
 Place a compatible [NaWServer](https://github.com/NaBrIks/NaWServer) checkout
-in the `NaWServer` directory next to this repository. Copy
-`main/wifi_secret.example.hpp` to the ignored `main/wifi_secret.hpp` and fill
-in the local Wi-Fi station credentials. Build with
-`./examples/lilygo_t_display_s3/build.ps1 -WebSocket`, reusing the component
-paths from the USB build when needed. The application image
+in the `NaWServer` directory next to this repository. PlatformIO fetches the
+pinned NaWFstore for `lilygo-ws`. It uses profiles stored on that LilyGO board.
+For a first-use profile on unprovisioned storage, copy
+`main/wifi_secret.example.hpp` to the ignored `main/wifi_secret.hpp`.
+Build with `./examples/lilygo_t_display_s3/build.ps1 -WebSocket`, reusing
+the component paths from the USB build when needed.
+[Wi-Fi and partition contract](../../docs/readme_demo_wifi.md)
+
+The application image
 is in `.pio/build/lilygo-ws/firmware.bin`. USB remains available on this
 build. The upper-right statusbar shows the assigned IPv4 address from the
 `system.network.ip` binding. Without an address it shows a dash. USB

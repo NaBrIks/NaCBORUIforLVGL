@@ -32,6 +32,9 @@ target_compile_definitions(${COMPONENT_LIB} PRIVATE
   BENCH_TRUSTED_CBOR=$<BOOL:${BENCH_TRUSTED_CBOR}>
   BENCH_PROFILE=${profile}
   LVGL_CBOR_TRANSFER_DIRTY=1 LVGL_CBOR_TRANSFER_CYCLIC=0)
+if(profile GREATER_EQUAL 10)
+  target_include_directories(${COMPONENT_LIB} PRIVATE ../../common/esp_network)
+endif()
 if(profile LESS 13)
   target_compile_definitions(${COMPONENT_LIB} PRIVATE LVGL_CBOR_DISPLAY_FEEDBACK=0)
 endif()

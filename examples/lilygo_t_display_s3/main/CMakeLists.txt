@@ -10,5 +10,6 @@ idf_component_register(SRCS ${view_sources} main.cpp board.cpp
   INCLUDE_DIRS . ../../common/appearance ../../common/demo_data ../../common/native_view
   PRIV_REQUIRES ${ui_component} esp_lcd esp_driver_gpio esp_driver_usb_serial_jtag esp_timer ${view_requires})
 if(LILYGO_NATIVE_WS)
+  target_include_directories(${COMPONENT_LIB} PRIVATE ../../common/esp_network)
   target_compile_definitions(${COMPONENT_LIB} PRIVATE LILYGO_NATIVE_WS=1)
 endif()

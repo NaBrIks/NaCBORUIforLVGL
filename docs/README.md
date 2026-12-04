@@ -9,6 +9,7 @@
 - Подключение из Git через ESP-IDF и Node.js — [EN](readme_git_dependency.md) · [RU](readme_git_dependency.ru.md).
 
 - [Каталог примеров](../examples/README.md)
+- Wi-Fi в сетевых ESP-IDF примерах — [EN](readme_demo_wifi.md) · [RU](readme_demo_wifi.ru.md).
 - [Среда разработки](readme_development_environment.ru.md)
 - [Windows: проигрыватель и системная телеметрия](readme_windows_player.ru.md)
 - [Windows: графика LVGL и пример пульта](readme_graphics.ru.md)

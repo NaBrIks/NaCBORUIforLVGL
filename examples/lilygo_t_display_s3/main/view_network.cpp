@@ -18,10 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <mutex>
-#include "esp_event.h"
-#include "esp_log.h"
-#include "esp_netif.h"
-#include "esp_wifi.h"
+#include "demo_station.hpp"
 #include "nvs_flash.h"
 
 #if __has_include("wifi_secret.hpp")
@@ -36,6 +33,7 @@ namespace
 	using namespace NaWServer;
 	using namespace native_view;
 
+	DemoStation station;
 	std::atomic<uint32_t> ipv4{};
 	std::atomic<unsigned> wifi_reason{};
 	std::atomic<bool> input_ready{};
@@ -143,22 +141,6 @@ namespace
 		return response.text(400,"{\"error\":\"view_input_invalid\"}");
 	}
 
-	void wifi_event(void *,esp_event_base_t base,int32_t id,void *data)
-	{
-		if(base==IP_EVENT && id==IP_EVENT_STA_GOT_IP)
-			ipv4.store(static_cast<ip_event_got_ip_t *>(data)->ip_info.ip.addr);
-		else if(base==IP_EVENT && id==IP_EVENT_STA_LOST_IP)
-			ipv4.store(0);
-
-		if(base==WIFI_EVENT && (id==WIFI_EVENT_STA_START || id==WIFI_EVENT_STA_DISCONNECTED))
-		{
-			ipv4.store(0);
-			if(id==WIFI_EVENT_STA_DISCONNECTED)
-				wifi_reason.store(static_cast<wifi_event_sta_disconnected_t *>(data)->reason);
-			(void)esp_wifi_connect();
-		}
-	}
-
 	TcpOptions tcp_options()
 	{
 		TcpOptions value;
@@ -179,24 +161,13 @@ namespace
 
 void start_view_network(bool pointer_ready)
 {
-	if(!std::strlen(LILYGO_WIFI_SSID)) return;
+	if(nvs_flash_init() != ESP_OK)
+	{
+		ESP_LOGW("lilygo_view", "NVS unavailable, USB remains available");
+		return;
+	}
 
-	ESP_ERROR_CHECK(nvs_flash_init());
-	ESP_ERROR_CHECK(esp_netif_init());
-	ESP_ERROR_CHECK(esp_event_loop_create_default());
-	esp_netif_create_default_wifi_sta();
-	wifi_init_config_t init=WIFI_INIT_CONFIG_DEFAULT();
-	ESP_ERROR_CHECK(esp_wifi_init(&init));
-	ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,wifi_event,nullptr));
-	ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT,ESP_EVENT_ANY_ID,wifi_event,nullptr));
-	wifi_config_t config{};
-	strlcpy(reinterpret_cast<char *>(config.sta.ssid),LILYGO_WIFI_SSID,sizeof(config.sta.ssid));
-	strlcpy(reinterpret_cast<char *>(config.sta.password),LILYGO_WIFI_PASSWORD,sizeof(config.sta.password));
-	ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-	ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-	ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA,&config));
-	ESP_ERROR_CHECK(esp_wifi_start());
-	ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+	if(!station.start("lilygo_view", LILYGO_WIFI_SSID, LILYGO_WIFI_PASSWORD)) return;
 
 	input_ready.store(pointer_ready);
 	socket.onMessage(receive);
@@ -237,6 +208,12 @@ unsigned view_network_wifi_reason()
 
 void process_view_input(native_view::Pointer &pointer)
 {
+	if(station.poll())
+	{
+		ipv4.store(station.ipv4());
+		wifi_reason.store(station.link().last_reason);
+	}
+
 	for(unsigned i=0;i<16;++i)
 	{
 		Input input;

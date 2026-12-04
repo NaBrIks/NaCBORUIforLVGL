@@ -25,6 +25,7 @@ transfer or history rewrite by itself is not a relicensing operation.
 | Vue, cborg, Vite and transitive npm dependencies | Their own package licenses; versions/integrities are recorded in lock files. |
 | Installed Windows Segoe UI | OS font is read at runtime, never copied into this repository or bundled. Windows licensing is not replaced by MIT. |
 | NaWServer | Separate owner project/dependency; use the license of the selected revision. |
+| NaWFstore | External MIT dependency fetched at a pinned revision for the Wi-Fi demos. |
 
 Generated files, assets, third-party material and strict JSON do not receive
 invented project-author copyright comments. Maintained project source headers

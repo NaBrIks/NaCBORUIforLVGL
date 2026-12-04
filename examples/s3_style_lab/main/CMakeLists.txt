@@ -32,7 +32,7 @@ endif()
 
 # Shared appearance runtime used by Windows and LilyGO.
 target_sources(${COMPONENT_LIB} PRIVATE ../../common/appearance/appearance.cpp)
-target_include_directories(${COMPONENT_LIB} PRIVATE ../../common/appearance)
+target_include_directories(${COMPONENT_LIB} PRIVATE ../../common/appearance ../../common/esp_network)
 
 if(LVGL_CBOR_PROJECT_SERVICE)
   target_sources(${COMPONENT_LIB} PRIVATE ../../common/layout_debug/layout_diagnostics.cpp)

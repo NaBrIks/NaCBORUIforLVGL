@@ -1,3 +1,4 @@
+# Factory provisioning layout. Keep the installed OTA table on a shared LCD7.
 # Keep the existing NVS/PHY/application offsets; reserve the last 4 MiB of 16 MiB flash.
 nvs, data, nvs, 0x9000, 0x6000,
 phy_init, data, phy, 0xf000, 0x1000,

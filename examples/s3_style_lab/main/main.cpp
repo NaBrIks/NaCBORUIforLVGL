@@ -39,9 +39,7 @@
 #include "esp_system.h"
 #include "esp_random.h"
 #include "esp_heap_caps.h"
-#include "esp_wifi.h"
-#include "esp_event.h"
-#include "esp_netif.h"
+#include "demo_station.hpp"
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "freertos/FreeRTOS.h"
@@ -67,6 +65,9 @@
 namespace
 {
 	using namespace NaWServer;
+	DemoStation station;
+	uint32_t station_address{};
+	bool station_storage_ready{};
 // UI packets fit the configured WebSocket frame bound, including reply overhead.
 	constexpr size_t max_style_packet = 3584;
 	struct Packet {size_t length; uint8_t bytes[max_style_packet];};
@@ -297,44 +298,26 @@ namespace
 
 	HttpServer server(http_backend, routes, http_limits(), {},
 	    ResponseOptions{ContentType::Default, CachePolicy::NoStore, HeaderFlags::NoSniff, ConnectionPolicy::Close});
-	void wifi_event(void *, esp_event_base_t base, int32_t id, void *data)
-	{
-		if(base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED))
-		{
-			lab_system::network_changed(false); esp_wifi_connect();
-		}
-
-		if(base == WIFI_EVENT && id == WIFI_EVENT_STA_STOP) lab_system::network_changed(false);
-
-		if(base == IP_EVENT && id == IP_EVENT_STA_GOT_IP)
-		{
-			const auto *event = static_cast<ip_event_got_ip_t *>(data);
-			lab_system::network_changed(true, event->ip_info.ip.addr);
-			ESP_LOGI("style_lab", "IP: " IPSTR, IP2STR(&event->ip_info.ip));
-		}
-
-		if(base == IP_EVENT && id == IP_EVENT_STA_LOST_IP) lab_system::network_changed(false);
-	}
-
 	void start_network()
 	{
-		ESP_ERROR_CHECK(esp_netif_init()); ESP_ERROR_CHECK(esp_event_loop_create_default());
-		(void)lab_system::begin_time();
-		if(!std::strlen(STYLE_LAB_WIFI_SSID))
-		{
-			ESP_LOGW("style_lab", "No Wi-Fi credentials: provide ignored main/wifi_secret.hpp"); return;
-		}
+		if(station_storage_ready)
+			(void)station.start("style_lab", STYLE_LAB_WIFI_SSID, STYLE_LAB_WIFI_PASSWORD);
+		else
+			(void)esp_netif_init();
 
-		esp_netif_create_default_wifi_sta(); wifi_init_config_t init = WIFI_INIT_CONFIG_DEFAULT();
-		ESP_ERROR_CHECK(esp_wifi_init(&init));
-		ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event, nullptr));
-		wifi_config_t config{};
-		ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, ESP_EVENT_ANY_ID, wifi_event, nullptr));
-		strlcpy(reinterpret_cast<char *>(config.sta.ssid), STYLE_LAB_WIFI_SSID, sizeof(config.sta.ssid));
-		strlcpy(reinterpret_cast<char *>(config.sta.password), STYLE_LAB_WIFI_PASSWORD, sizeof(config.sta.password));
-		ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM)); ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-		ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &config)); ESP_ERROR_CHECK(esp_wifi_start());
-		ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));
+		(void)lab_system::begin_time();
+	}
+
+	void poll_network()
+	{
+		if(!station.poll()) return;
+
+		const auto address = station.ipv4();
+		if(address == station_address) return;
+
+		station_address = address;
+		lab_system::network_changed(address != 0, address);
+		if(address) ESP_LOGI("style_lab", "IP: %s", station.link().ip.c_str());
 	}
 
 	void respond(const lvgl_cbor::Reply &reply, const Packet &packet, lv_obj_t *label)
@@ -382,7 +365,8 @@ namespace
 extern "C" void app_main()
 {
 	std::snprintf(boot_id, sizeof(boot_id), "s3-%08lx", static_cast<unsigned long>(esp_random()));
-	ESP_ERROR_CHECK(nvs_flash_init());
+	station_storage_ready = nvs_flash_init() == ESP_OK;
+	if(!station_storage_ready) ESP_LOGW("style_lab", "NVS unavailable, starting offline");
 	packets = xQueueCreateStatic(4, sizeof(Packet), queue_bytes, &queue_storage); ESP_ERROR_CHECK(initialize_display());
 	if(!frame_api.begin(800,480))abort();
 	auto *screen = lv_screen_active(); lv_obj_set_style_bg_color(screen, lv_color_hex(0x101820), 0);
@@ -556,6 +540,7 @@ extern "C" void app_main()
 #if LVGL_CBOR_HAS_PROJECT_SERVICE && LVGL_CBOR_PROJECT_API
 		project_api.process();
 #endif
+		poll_network();
 		lab_system::process();
 		lab_demo_speed::process();
 #if LVGL_CBOR_DATA_API

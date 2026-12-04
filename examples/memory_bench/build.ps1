@@ -34,20 +34,21 @@ $originalProfile = $env:NACBOR_BENCH_PROFILE_OVERRIDE
 try {
     foreach($profile in $Profiles){
         $env:NACBOR_BENCH_PROFILE_OVERRIDE = [string][array]::IndexOf($order,$profile)
+        $environment = if([int]$env:NACBOR_BENCH_PROFILE_OVERRIDE -ge 10){'wifi'}else{$CacheEnvironment}
         $out = Join-Path $OutputRoot $profile
         New-Item -ItemType Directory -Force -Path $out | Out-Null
         $log = Join-Path $out 'build.log'
         Write-Host "Building $profile"
-        & $pio run -d $PSScriptRoot -e $CacheEnvironment -j $Jobs *> $log
+        & $pio run -d $PSScriptRoot -e $environment -j $Jobs *> $log
         if($LASTEXITCODE){
             Get-Content -LiteralPath $log -Tail 45
             throw "Build failed for $profile"
         }
-        $build = Join-Path $buildRoot $CacheEnvironment
+        $build = Join-Path $buildRoot $environment
         foreach($file in @('firmware.bin','firmware.elf','nacbor_memory_bench.map')){
             Copy-Item -LiteralPath (Join-Path $build $file) -Destination $out
         }
-        Copy-Item -LiteralPath (Join-Path $PSScriptRoot "sdkconfig.$CacheEnvironment") -Destination (Join-Path $out 'sdkconfig')
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot "sdkconfig.$environment") -Destination (Join-Path $out 'sdkconfig')
         Select-String -LiteralPath $log -Pattern '^RAM:','^Flash:' | ForEach-Object Line
     }
 } finally {

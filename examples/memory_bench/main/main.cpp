@@ -444,6 +444,9 @@ extern "C" void app_main()
 	heap_caps_monitor_local_minimum_free_size_start();
 	while(true)
 	{
+#if BENCH_PROFILE >= 10
+		station.poll();
+#endif
 		lv_timer_handler();
 #if BENCH_PROFILE >= 6
 		if(tick() >= next_data)
