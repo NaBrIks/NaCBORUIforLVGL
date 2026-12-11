@@ -115,8 +115,7 @@ event validity are enforced by the existing MCP/client/application registry.
 The Windows/Android application in tools/designer MUST reuse SPLA for
 OpenAI-compatible/OpenRouter networking, conversation, orchestration and MCP.
 Only presentation/platform storage adapters belong here. Do not change SPLA or
-copy its engine sources. Until NuGet packages exist, use overridable ProjectReference
-paths and route all build artifacts into this repository's ignored local directory.
+copy its engine sources. Route all build artifacts into this repository's ignored local directory. (Note: the former temporary ProjectReference allowance is superseded by the 2026-12-11 cross-repository dependency mandate below.)
 Direct MCU MCP and voice input are outside this acceptance. The opt-in Windows Designer listener is documented below.
 Read docs/readme_maui_designer.ru.md before changing the integration.
 
@@ -256,3 +255,13 @@ requires it. If a necessary operation is missing, or a model cannot complete
 a step, record the exact blocker so we can evaluate the model, prompt and tool
 contract without obscuring the result with a workaround. Stock codecs and
 build tooling retain their usual role in production and fixture builds.
+
+## Public repository dependency isolation — owner mandate 2026-12-11
+
+This repository is public: its committed project files, build scripts and configurations MUST NOT depend on the owner's local directory layout or reach outside the repository root via sibling relative paths (`../NaWServer`, `../../../../../SPLA`, cross-repository `ProjectReference`, `EXTRA_COMPONENT_DIRS` pointing outside the repository, or cross-project `<Compile Include>` hacks). Every clean standalone clone must resolve dependencies through standard versioned mechanisms:
+- **.NET:** `<PackageReference>` (resolved from the local folder feed `C:\GitKOE\local\nuget` in user-level `NuGet.Config` during development, and `NuGet.org` for public releases; GitHub Packages is NOT used because it requires a `read:packages` token even for public feeds). Never commit cross-repository `<ProjectReference>`.
+- **ESP-IDF:** `idf_component.yml` with pinned Git URLs/commits or component registry versions.
+- **Native C/C++ (CMake):** `FetchContent` (or package manager) with pinned Git URLs and tags/commits.
+- **JS/Web:** published packages or in-repo workspaces, never relative imports into another project's checkout or `managed_components`.
+
+Local author overrides for simultaneous multi-repo development (such as a local NuGet feed in user-level `NuGet.Config`, git-ignored `local/*.props` or `local/*.targets`, git-ignored `CMakeUserPresets.json`, or uncommitted `idf_component.yml` local overrides) must remain strictly outside version control.

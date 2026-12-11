@@ -10,8 +10,8 @@ import {dirname,join,resolve,relative,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-import {createBrowserTools} from '../../tools/designer/browser-tools/tools.js';
-import {nativeFetcher,bytesToBase64,base64ToBytes} from '../../tools/designer/browser-tools/http.js';
+import {createBrowserTools} from '../../packages/browser-tools/tools.js';
+import {nativeFetcher,bytesToBase64,base64ToBytes} from '../../packages/browser-tools/http.js';
 import {connectNativeApi} from './native-api.mjs';
 import {encodeProject,decodeProject} from '../../packages/project-codec/index.js';
 
@@ -49,7 +49,7 @@ async function launch(){
    const bytes=new Uint8Array(await response.arrayBuffer());report.requests.push({method:request.method,path:address.pathname,action:address.searchParams.get('action'),status:response.status,bytes:bytes.length});
    return {status:response.status,headers:Object.fromEntries(response.headers),body:bytesToBase64(bytes)};
   };
-  session.tools=createBrowserTools({origin:target.origin,fetcher:nativeFetcher(target.origin,sendHttp),references:{screen:await readFile(join(root,'tools/designer/prompts/assistant-layout-reference.md'),'utf8'),style:await readFile(join(root,'tools/designer/prompts/assistant-styles-reference.md'),'utf8')},example:JSON.parse(await readFile(join(root,'examples/screens/agent-grid-controls.json'),'utf8'))});
+  session.tools=createBrowserTools({origin:target.origin,fetcher:nativeFetcher(target.origin,sendHttp),references:{screen:await readFile(join(root,'packages/authoring-prompts/assistant-layout-reference.md'),'utf8'),style:await readFile(join(root,'packages/authoring-prompts/assistant-styles-reference.md'),'utf8')},example:JSON.parse(await readFile(join(root,'examples/screens/agent-grid-controls.json'),'utf8'))});
   session.connected=await session.tools.connect();session.invoke=async(name,args={})=>unwrap(await session.tools.call(name,args));
   session.api=await connectNativeApi(target.origin);
   return session;

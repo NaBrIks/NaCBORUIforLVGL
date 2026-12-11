@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>NaCBORUI.Codecs</RootNamespace>
+    <PackageId>NaCBORUI.Codecs</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Oleg Kozhevnikov</Authors>
+    <Company>NaBrIks</Company>
+    <Description>NaCBORUIforLVGL wire contracts, embedded authoring prompts, and WebView codec bundle.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/NaBrIks/NaCBORUIforLVGL</RepositoryUrl>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\packages\authoring-prompts\assistant-system-prompt.md" LogicalName="NaCBORUI.Codecs.Prompts.System.md" />
+    <EmbeddedResource Include="..\..\packages\authoring-prompts\assistant-layout-reference.md" LogicalName="NaCBORUI.Codecs.Prompts.Layout.md" />
+    <EmbeddedResource Include="..\..\packages\authoring-prompts\assistant-styles-reference.md" LogicalName="NaCBORUI.Codecs.Prompts.Styles.md" />
+    <EmbeddedResource Include="..\..\contracts\style-api-v2.json" LogicalName="NaCBORUI.Codecs.Contracts.style-api-v2.json" />
+    <EmbeddedResource Include="..\..\contracts\screen-api-v3.json" LogicalName="NaCBORUI.Codecs.Contracts.screen-api-v3.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="buildTransitive\NaCBORUI.Codecs.targets" Pack="true" PackagePath="buildTransitive\NaCBORUI.Codecs.targets" />
+    <None Include="buildTransitive\NaCBORUI.Codecs.targets" Pack="true" PackagePath="build\NaCBORUI.Codecs.targets" />
+    <None Include="..\..\packages\browser-tools\dist\browser-tools.js" Pack="true" PackagePath="tools\browser-tools.js" Visible="false" />
+  </ItemGroup>
+</Project>

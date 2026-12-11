@@ -504,7 +504,7 @@ struct WindowsWebServer::Impl : NaWServer::HandlerBase {
 		if(name == "get_ui_reference")
 		{
 			const auto kind = text(args, "kind", 16); const auto topic = text(args, "topic", 63);
-			const auto guide = web_root.parent_path().parent_path() / "tools/designer/prompts" / (kind ==
+			const auto guide = web_root.parent_path().parent_path() / "packages/authoring-prompts" / (kind ==
 			    "style" ? "assistant-styles-reference.md" : "assistant-layout-reference.md");
 			std::ifstream stream(guide, std::ios::binary);
 			std::string markdown((std::istreambuf_iterator<char>(stream)), {});

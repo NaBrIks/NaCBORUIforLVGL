@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Oleg Kozhevnikov
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inspectBmp,frameLimits,fetchFrameBmp,frameDelay,createPreviewFrameSource} from '../tools/designer/browser-tools/frame.js';
+import {inspectBmp,frameLimits,fetchFrameBmp,frameDelay,createPreviewFrameSource} from '../packages/browser-tools/frame.js';
 
 test('preview snapshots wait for a committed newer frame and reject a detached source',async()=>{
  const source=createPreviewFrameSource({drawCompleted(){}});

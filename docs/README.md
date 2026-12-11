@@ -26,6 +26,7 @@
 - [Общие форматы и условия](readme_presentations.ru.md) · [EN](readme_presentations.md)
 - [Биндинги и события](readme_bindings.ru.md) · [Каталог данных и история](readme_data_catalog.ru.md)
 - [Схемы и стек стилей](readme_appearance.ru.md) · [Нативные компоненты](readme_native_components.ru.md)
+- Цветовые схемы, статусы и контраст — [RU](readme_color_contrast.ru.md) · [EN](readme_color_contrast.md).
 - [Протокол стилей](readme_style_protocol.ru.md) · [Индексы ABI](readme_style_indices.ru.md)
 - [Курсорный исполнитель v3](readme_fast_executor.ru.md)
 - [Матрица стилей LVGL 9.6](style_matrix_lvgl_9_6.html) · [API виджетов LVGL 9.6](widget_api_lvgl_9_6.html)

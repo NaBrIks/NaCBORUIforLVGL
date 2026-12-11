@@ -2,7 +2,7 @@ get_filename_component(ui_root "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 get_filename_component(ui_component "${ui_root}" NAME)
 if(LILYGO_NATIVE_WS)
   set(view_sources view_network.cpp)
-  set(view_requires NaWServer esp_wifi esp_event esp_netif nvs_flash)
+  set(view_requires nawserver esp_wifi esp_event esp_netif nvs_flash)
 endif()
 idf_component_register(SRCS ${view_sources} main.cpp board.cpp
   ../../common/appearance/appearance.cpp ../../common/demo_data/demo_data.cpp

@@ -53,8 +53,8 @@ $cmakeCache=Join-Path $projectRoot "examples/s3_style_lab/.pio/build/$buildEnvir
 $componentCmake=@(
  (Join-Path $projectRoot 'CMakeLists.txt')
  (Join-Path $projectRoot 'examples/s3_style_lab/main/CMakeLists.txt')
- (Join-Path $projectRoot '../NaWServer/CMakeLists.txt')
-)
+ (Join-Path $projectRoot 'examples/s3_style_lab/managed_components/nawserver/CMakeLists.txt')
+)|Where-Object{Test-Path -LiteralPath $_}
 if((Test-Path -LiteralPath $cmakeCache) -and @($componentCmake|Where-Object{(Get-Item -LiteralPath $_).LastWriteTimeUtc -gt (Get-Item -LiteralPath $cmakeCache).LastWriteTimeUtc}).Count){
  Remove-Item -LiteralPath $cmakeCache -Force
 }

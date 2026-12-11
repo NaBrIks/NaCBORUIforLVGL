@@ -1,3 +1,6 @@
 dependencies:
   espressif/cbor: "0.6.1~4"
   lvgl/lvgl: "9.6.0"
+  nawserver:
+    git: https://github.com/NaBrIks/NaWServer.git
+    version: 1a6033014e1a9fba0b831599514d524c984c8b4b

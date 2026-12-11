@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Oleg Kozhevnikov
 import test from 'node:test';import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';import {spawnSync} from 'node:child_process';
-import {assistantInstructions,assistantGuideVersion,readAssistantGuide} from '../tools/designer/prompts/guide.mjs';
+import {assistantInstructions,assistantGuideVersion,readAssistantGuide} from '../packages/authoring-prompts/guide.mjs';
 import {serializeDocument,parseDocument} from '../packages/document-io/index.js';
 import {authoringCatalog} from '../packages/document-io/ui-reference.js';
 import {screenContract} from '../packages/screen-codec/contract.js';
@@ -10,7 +10,7 @@ import {contract} from '../packages/style-codec/contract.js';
 import {normalizeProperties} from '../packages/style-codec/index.js';
 import {encodeWidgetMethod} from '../packages/screen-codec/widget-methods.js';
 import {offlineCapabilities} from '../packages/screen-codec/index.js';
-import {readUiReference} from '../tools/designer/prompts/ui-reference.mjs';
+import {readUiReference} from '../packages/authoring-prompts/ui-reference.mjs';
 
 test('Agent grid example has four real controls, attached/local color and validated reverse bindings',async()=>{
  const docs=[...assistantInstructions.matchAll(/```json\s*([\s\S]*?)```/g)].map(m=>JSON.parse(m[1])),document=docs.find(d=>d.format),style=docs.find(d=>d.scope);

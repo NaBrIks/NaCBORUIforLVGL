@@ -1,7 +1,7 @@
 # ESP-IDF names extra components after their directory; accept either checkout name.
 get_filename_component(livecbor_root "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 get_filename_component(livecbor_component "${livecbor_root}" NAME)
-idf_component_register(SRCS main.cpp board.cpp display_config_api.cpp frame_api.cpp screen_endpoint.cpp component_preview.cpp system_status.cpp demo_speed.cpp data_events.cpp native_widgets/registry.cpp INCLUDE_DIRS . PRIV_REQUIRES ${livecbor_component} NaWServer esp_lcd driver esp_wifi esp_event esp_netif nvs_flash esp_timer cbor spi_flash)
+idf_component_register(SRCS main.cpp board.cpp display_config_api.cpp frame_api.cpp screen_endpoint.cpp component_preview.cpp system_status.cpp demo_speed.cpp data_events.cpp native_widgets/registry.cpp INCLUDE_DIRS . PRIV_REQUIRES ${livecbor_component} nawserver esp_lcd driver esp_wifi esp_event esp_netif nvs_flash esp_timer cbor spi_flash)
 option(LVGL_CBOR_EMBED_EDITOR "Embed the web editor assets in the demo firmware" ON)
 if(NOT LVGL_CBOR_EMBED_EDITOR)
   target_compile_definitions(${COMPONENT_LIB} PRIVATE LVGL_CBOR_EMBED_EDITOR=0)

@@ -1,0 +1,10 @@
+<Project>
+  <Target Name="CopyNaCborUiBrowserTools"
+          BeforeTargets="BeforeResGen;AssignTargetPaths;ResolveStaticWebAssetsInputs;PrepareForBuild"
+          Condition="'$(UseMaui)' == 'true' and Exists('$(MSBuildThisFileDirectory)..\tools\browser-tools.js')">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\wwwroot\js" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)..\tools\browser-tools.js"
+          DestinationFiles="$(MSBuildProjectDirectory)\wwwroot\js\browser-tools.js"
+          SkipUnchangedFiles="true" />
+  </Target>
+</Project>

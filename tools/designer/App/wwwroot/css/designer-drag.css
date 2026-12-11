@@ -1,5 +1,0 @@
-/* SPDX-License-Identifier: MIT */
-/* Copyright (c) 2026 Oleg Kozhevnikov */
-[data-designer-drag-select] { touch-action: none; }
-html[data-designer-dragging], html[data-designer-dragging] * { cursor: copy !important; user-select: none; }
-[data-designer-drop-active] { outline: 1px dotted currentColor; outline-offset: -1px; }

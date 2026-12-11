@@ -3,3 +3,6 @@ dependencies:
   lvgl/lvgl: "9.6.0"
   espressif/esp_lcd_touch: "1.2.1"
   espressif/esp_lcd_touch_gt911: "1.1.3"
+  nawserver:
+    git: https://github.com/NaBrIks/NaWServer.git
+    version: 1a6033014e1a9fba0b831599514d524c984c8b4b

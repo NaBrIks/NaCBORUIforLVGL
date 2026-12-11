@@ -24,7 +24,7 @@ if(profile GREATER_EQUAL 10)
   list(APPEND requires esp_wifi esp_netif esp_event)
 endif()
 if(profile GREATER_EQUAL 11)
-  list(APPEND requires NaWServer)
+  list(APPEND requires nawserver)
 endif()
 idf_component_register(SRCS main.cpp ../../s3_style_lab/main/board.cpp
   INCLUDE_DIRS . ../../s3_style_lab/main PRIV_REQUIRES ${requires})
