@@ -1,5 +1,6 @@
 # Сборка на общем TCP-стеке NaWServer
 
+[English](readme_nawserver_tcp.md)
 Обновление 2026-10-28. Пример S3 использует `NaWServer::HttpServer`,
 `TcpHttpBackend` и `tcp::IdfTransport`. Прежний `<NaWServer/server.h>` /
 `Server` был совместимой оболочкой native HTTPD и больше не используется.
@@ -33,7 +34,7 @@ SDK — выбранный ранее общий профиль ESP-IDF 5.5.6; �
 
 Проверки: 298 тестов JS, 8 MCP, contract:check и production build — PASS.
 Выполнена полная прошивка S3 и аппаратная приёмка HTTP/WS, MCP, биндингов,
-вложенной навигации и встроенного редактора. [Условия и результаты](reviews/REVIEW_20261028_tcp-hardware.md).
+вложенной навигации и встроенного редактора. [Условия и результаты](reviews/REVIEW_20261028_network_tcp-hardware.ru.md).
 
 Полная сборка S3: PASS. ELF содержит HttpServer::begin, TcpHttpBackend::start
 и tcp::IdfTransport::start; EspIdfHttpBackend::startNative отсутствует.
@@ -73,4 +74,4 @@ CMake early selection и итоговый sdkconfig подтверждают TCP
 таблица встраиваемых assets переведены на этот интерфейс. URL и прикладные
 JSON/CBOR-протоколы сохранены. Старые `CONFIG_NAWSERVER_BACKEND_TCP/HTTPD`
 больше не задаются; WebSocket и размер стека остаются явными настройками.
-Фактическая приёмка и границы проверки — [в отчёте](reviews/REVIEW_20261107_web-stack-s3.md).
+Фактическая приёмка и границы проверки — [в отчёте](reviews/REVIEW_20261107_network_web-stack-s3.ru.md).

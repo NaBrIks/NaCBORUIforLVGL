@@ -1,5 +1,6 @@
 # Кадр настоящего LVGL и граница MCP
 
+[English](readme_display_feedback.md)
 Windows target предоставляет `/api/view/frame` через существующий NaWServer.
 Веб-редактор и NativeViewer читают BMP непосредственно у target; это кадр LVGL,
 а не снимок рабочего стола или браузерная перерисовка JSON. Получение кадра не
@@ -12,7 +13,7 @@ Windows target предоставляет `/api/view/frame` через суще�
 `fresh:true` ждёт следующего завершённого обновления, `afterScene` — кадра
 после смены сцены. При отсутствии предпросмотра используется запрос кадра
 у устройства. Внешний локальный endpoint Designer в Windows использует тот же
-путь. См. [снимок через MCP Designer](readme_maui_designer.ru.md#снимок-через-mcp-designer).
+путь. См. [снимок через MCP Designer](https://github.com/NaBrIks/NaCBORUIDesigner).
 
 Опциональный [MCP Windows-проигрывателя](readme_windows_native_mcp.ru.md#изображение-и-бюджеты)
 снимает кадр LVGL и кодирует PNG внутри проигрывателя.
@@ -88,4 +89,4 @@ bytes/pixels и поддержку capture. Нельзя угадывать фо
 и перерисовки; это необходимо проверить на конкретной плате.
 
 [Нативный просмотр](readme_modules_files_css_mcp.ru.md#макет-и-настоящий-lvgl) ·
-[Designer](readme_maui_designer.ru.md) · [Статус MCP](readme_mcp.ru.md).
+[Designer](https://github.com/NaBrIks/NaCBORUIDesigner) · [Статус MCP](readme_mcp.ru.md).

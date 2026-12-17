@@ -79,4 +79,4 @@ bindings and new presentations. `nacborui_binding_tests` runs existing lifetime
 and retained-argument regressions. The browser preview uses the same JS evaluator;
 author shared formats/presentations through project JSON (no new form editor).
 
-Decision: [ADR](adr/ADR_20261115_cbor-presentation-formats.md).
+Decision: [ADR](adr/ADR_20261115_data_cbor-presentation-formats.md).

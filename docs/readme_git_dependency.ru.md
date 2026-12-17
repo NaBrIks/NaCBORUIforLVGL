@@ -1,5 +1,7 @@
 # Подключение NaCBORUIforLVGL из Git
 
+[English](readme_git_dependency.md)
+
 Закрепляйте один и тот же коммит для компонента ESP-IDF и генераторов Node.
 Пример ниже проверен на ESP-IDF 5.5.6 и LVGL 9.6.0.
 

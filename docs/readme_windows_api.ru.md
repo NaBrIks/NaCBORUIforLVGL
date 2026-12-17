@@ -1,5 +1,6 @@
 # Windows: NaWServer и веб-редактор
 
+[English](readme_windows_api.md)
 Windows-приложение использует NaWServer для HTTP и WebSocket,
 раздаёт собранный веб-редактор и предоставляет общие HTTP/WS API.
 Встроенный MCP проигрывателя описан в разделе [подключения MCP-клиента](#подключение-mcp-клиента).
@@ -177,4 +178,4 @@ ProjectService. Сохраняется весь эффективный прое�
 
 Подробности и команда браузерной проверки:
 [модули редактора](readme_modules_files_css_mcp.ru.md#макет-и-настоящий-lvgl),
-[приёмка](reviews/REVIEW_20261109_editor-native-preview.md).
+[приёмка](reviews/REVIEW_20261109_web_editor-native-preview.ru.md).

@@ -31,13 +31,13 @@ Both frames came directly from LVGL on the board. Local IP addresses are hidden.
 
 | Feature | What it provides |
 | --- | --- |
-| [Projects](docs/readme_projects.ru.md) | Screens, shared styles, an entry page, a base project and an optional changes store. Preview and save are separate. |
-| [Nested pages](docs/readme_page_composition.ru.md) | Compose pages in containers with release, cache or retain policies. Each instance owns its bindings and events. |
-| [Data and events](docs/readme_bindings.ru.md) | Typed values, structures and bounded arrays. Bindings update widgets. Events invoke registered actions or write to allowed sources. |
-| [Themes and native widgets](docs/readme_native_components.ru.md) | Ordered style references, style parts/states, and application-registered LVGL components with discoverable metadata. |
-| [Web editor](docs/readme_modules_files_css_mcp.ru.md) | Edit JSON/CBOR, styles and bindings in the browser. The layout tab approximates LVGL in CSS. The LVGL tab shows the real target frame. |
-| [Windows/Android Designer](tools/designer/README.md) | Design with a model and the target's actual widget/data catalog. Direct API uses shared codecs inside the app. [MCP is optional](docs/readme_mcp.ru.md). |
-| [Display transport](docs/readme_display_feedback.ru.md) | Native frames and optional remote pointer input. The 7″ S3 can send changed regions with LVF2 over HTTP or WebSocket. |
+| [Projects](docs/readme_projects.md) | Screens, shared styles, an entry page, a base project and an optional changes store. Preview and save are separate. |
+| [Nested pages](docs/readme_page_composition.md) | Compose pages in containers with release, cache or retain policies. Each instance owns its bindings and events. |
+| [Data and events](docs/readme_bindings.md) | Typed values, structures and bounded arrays. Bindings update widgets. Events invoke registered actions or write to allowed sources. |
+| [Themes and native widgets](docs/readme_native_components.md) | Ordered style references, style parts/states, and application-registered LVGL components with discoverable metadata. |
+| [Web editor](docs/readme_modules_files_css_mcp.md) | Edit JSON/CBOR, styles and bindings in the browser. The layout tab approximates LVGL in CSS. The LVGL tab shows the real target frame. |
+| [Windows/Android Designer](https://github.com/NaBrIks/NaCBORUIDesigner) | Separate MAUI client consuming `NaCBORUI.Codecs` (`dotnet/NaCBORUI.Codecs`). Direct API uses shared codecs inside the app. [MCP is optional](docs/readme_mcp.md). |
+| [Display transport](docs/readme_display_feedback.md) | Native frames and optional remote pointer input. The 7″ S3 can send changed regions with LVF2 over HTTP or WebSocket. |
 
 ## Data and event paths
 
@@ -52,7 +52,7 @@ The shared C++ runtime runs the project on Windows and ESP32. NaWServer carries 
 traffic in the examples. The 7″ firmware accepts CBOR through Direct API. On Windows,
 the player can expose a native MCP proof of concept, and Designer can expose its
 connected Direct API session to external agents on loopback. See the [SeMaps
-views](docs/readme_semaps.ru.md) and [MCP modes](docs/readme_mcp.ru.md).
+views](docs/readme_semaps.md) and [MCP modes](docs/readme_mcp.md).
 
 ## Memory and speed on hardware
 
@@ -79,7 +79,7 @@ render.
 Named styles reuse the existing CBOR references. Embedded screens can opt into trusted
 loading in the same build that checks editor uploads.
 
-[S3 benchmark report and conclusions](examples/memory_bench/results-s3.md) · [CBOR validation modes](docs/readme_fast_executor.ru.md#проверка-входного-cbor) · [Number formatting measurements](examples/memory_bench/number-format-s3.md).
+[S3 benchmark report and conclusions](examples/memory_bench/results-s3.md) · [CBOR validation modes](docs/readme_fast_executor.md#input-cbor-validation) · [Number formatting measurements](examples/memory_bench/number-format-s3.md).
 
 ## Where it fits
 
@@ -92,14 +92,14 @@ or application feature requires an application build.
 Display RAM depends on pixel format, render mode and buffer count. Large RGB
 framebuffers can dominate PSRAM use. On the 7″ example, DIRECT and FULL use full-size
 buffers. The LilyGO example demonstrates PARTIAL. See [display feedback and
-limits](docs/readme_display_feedback.ru.md).
+limits](docs/readme_display_feedback.md).
 
 ## Demos — explore and try
 
 | Example | What to try |
 | --- | --- |
 | [Windows System](examples/windows_player/README.md) | Resize the window, switch schemes and view live CPU, RAM and available GPU counters. Run `npm run player`. |
-| [Windows Graphics](docs/readme_graphics.ru.md) | Raster formats, GIF, SVG, curves, a shaped remote and an authoring canvas. Run `npm run player:graphics`. |
+| [Windows Graphics](docs/readme_graphics.md) | Raster formats, GIF, SVG, curves, a shaped remote and an authoring canvas. Run `npm run player:graphics`. |
 | [7″ ESP32-S3 RGB](examples/s3_style_lab/README.md) | Nested dashboard pages, simulated instruments, Setup and live HTTP/WS display. |
 | [LilyGO T-Display-S3](examples/lilygo_t_display_s3/README.md) | Compact ST7789 UI, button input, USB diagnostics and optional Wi-Fi preview. |
 | [Native widget](examples/native_widget/README.md) | Register a C++ widget and publish its authoring metadata. |
@@ -133,15 +133,16 @@ After building the player, `npm run sim` or `RunSimulator.cmd` rebuilds and serv
 editor. `npm run player -- interface.json --watch` reloads saved edits. The System and
 Graphics profiles serve the editor on separate loopback ports. See the [Windows
 guide](examples/windows_player/README.md) for ports, test commands and optional MCP, and
-the [hardware setup](docs/readme_development_environment.ru.md) for ESP-IDF 5.5.6 and
+the [hardware setup](docs/readme_development_environment.md) for ESP-IDF 5.5.6 and
 board-specific configuration.
 
 ## Integrate and contribute
 
 Start with the [C++ public headers](include/lvgl_cbor/README.md), [project
-API](docs/readme_projects.ru.md) and [examples index](examples/README.md). Core sources
-are in `src` and the shared codecs are in `packages`. The native HTTP adapters are in
-`integrations/nawserver`. Designer is a separate application in `tools/designer` and
-uses the external SPLA source dependency.
+API](docs/readme_projects.md) and [examples index](examples/README.md). Core sources
+are in `src`, the shared codecs and authoring prompts are in `packages`, and the
+`NaCBORUI.Codecs` NuGet package is in `dotnet/NaCBORUI.Codecs`. The native HTTP
+adapters are in `integrations/nawserver`. The MAUI Designer lives in the separate
+[NaCBORUIDesigner](https://github.com/NaBrIks/NaCBORUIDesigner) repository.
 
 Project-owned code is MIT. Preserve the third-party notices for adapted board code, fonts, icons and external libraries. See [license scope](LICENSES.md) and [notices](THIRD_PARTY_NOTICES.md). C/C++ contributions use the [pinned Uncrustify configuration](agents/code_style.md).

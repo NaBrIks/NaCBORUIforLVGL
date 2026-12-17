@@ -1,6 +1,6 @@
 # Color schemes, status cues, and contrast
 
-[Русская версия](readme_color_contrast.ru.md)
+[Русский](readme_color_contrast.ru.md)
 
 Use this guide when designing themes for NaCBORUIforLVGL screens. The application defines status semantics, colors, and marker shapes in its project. NaCBORUIforLVGL and LVGL apply styles, selectors, and bindings. Named styles and application-owned scheme catalogs can both provide semantic color roles. [Schemes and style stacks (Russian)](readme_appearance.ru.md)
 

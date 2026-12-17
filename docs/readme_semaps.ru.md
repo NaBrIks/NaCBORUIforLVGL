@@ -1,5 +1,6 @@
 # SeMaps: архитектура проекта
 
+[English](readme_semaps.md)
 `nacboruiforlvgl.semaps` открывает workspace `docs/diagrams` относительно корня
 checkout. Модель `nacborui` содержит четыре авторских вида:
 

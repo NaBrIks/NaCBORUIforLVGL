@@ -1,5 +1,6 @@
 # Windows-проигрыватель на настоящем LVGL
 
+[English](readme_windows_player.md)
 Добавлен 2026-10-29 в `examples/windows_player`. Это отдельное приложение MIT:
 родной Windows backend из LVGL 9.6.0, общие кодеки и существующее ядро C++.
 S3 и её проект/файловая система при разработке этого приложения не используются.
@@ -7,7 +8,7 @@ S3 и её проект/файловая система при разработ�
 С 2026-10-30 Appearance и DemoData находятся в `examples/common` и используются
 также настоящей T-Display-S3. Windows владеет файловым адаптером, меню и Segoe UI;
 на MCU те же общие модули получают ROM-CBOR и встроенные шрифты.
-См. [аппаратную проверку 320×170](reviews/REVIEW_20261030_lilygo.md).
+См. [аппаратную проверку 320×170](reviews/REVIEW_20261030_examples_lilygo-t-display.ru.md).
 
 ```text
 Project JSON → document-io / project-codec → Project CBOR
@@ -57,13 +58,13 @@ npm run player -- '<projects>/interface.cbor'
 обычные Grid/Flex, проценты и FR LVGL. Изменение размера не пересоздаёт страницы,
 биндинги, поля ввода и историю. Текст не растягивается вместе с окном.
 Нормальный минимум демки — 800×480 client area; более длинные CPU/GPU-списки
-прокручиваются только внутри своего блока. [Приёмка и границы](reviews/REVIEW_20261030_windows-resize.md).
+прокручиваются только внутри своего блока. [Приёмка и границы](reviews/REVIEW_20261030-2_examples_windows-resize.ru.md).
 
 Windows явно использует `ScreenViewport::Display`. Для остальных приложений
 остался `Declared` по умолчанию с проверкой проектного размера при загрузке.
 Вложенные страницы продолжают пользоваться прежним `fill`. Авторский `size`
 остаётся размером начального запуска/проектирования; фиксированные координаты
-чужого проекта автоматически не перестраиваются. [Решение](adr/ADR_20261030_display-viewport.md).
+чужого проекта автоматически не перестраиваются. [Решение](adr/ADR_20261030_core_display-viewport.ru.md).
 
 При обычном запуске демка открывает **«Система»**: CPU целиком и по логическим
 процессорам, физическая память, GPU и его выделенная/общая память видны совместно.
@@ -107,7 +108,7 @@ CPU измеряет `% Processor Time`; число может отличать�
 JSON/CBOR-проекты остаются со своей разметкой.
 
 Проверка: `npm run player:test-system` (около 35 секунд для настоящей истории).
-Подробности — [отчёт приёмки](reviews/REVIEW_20261030_windows-system.md).
+Подробности — [отчёт приёмки](reviews/REVIEW_20261030-3_examples_windows-system.ru.md).
 
 ## Цветовые схемы
 
@@ -133,8 +134,8 @@ TinyTTF читает установленный Segoe UI Windows. Файл шр�
 
 ![Настройки и мини-пример](images/windows-settings-cream.png)
 
-[Проверка страницы](reviews/REVIEW_20261029_windows-settings.md).
-[Разбор идеи и ограничений схем](reviews/REVIEW_20261029_appearance-design.md).
+[Проверка страницы](reviews/REVIEW_20261029-4_examples_windows-settings.ru.md).
+[Разбор идеи и ограничений схем](reviews/REVIEW_20261029_examples_appearance-schemes.ru.md).
 
 В меню самого приложения **«Оформление: Кремовая» → «Цветовая схема»** доступны
 **Светлая, Кремовая, Изумрудная, Тёмная**. Текущая отмечена; по умолчанию — кремовая.
@@ -190,7 +191,7 @@ FOCUS_KEY, дуги — FOCUS_KEY/EDITED, чтобы не оставлять ч�
 | --- | --- |
 | ![Изумрудная](images/windows-scheme-emerald.png) | ![Тёмная](images/windows-scheme-dark.png) |
 
-[Проверка схем](reviews/REVIEW_20261029_windows-schemes.md).
+[Проверка схем](reviews/REVIEW_20261029-3_examples_windows-schemes.ru.md).
 
 ## Открытие и обновление
 
@@ -260,8 +261,8 @@ Windows-приложение предоставляет [постоянный HT
 Снимки `settings-<scheme>-on.bmp` и `settings-<scheme>-popup.bmp` фиксируют эти
 состояния. Проверка охватывает 12 типов нашего контракта, не весь каталог LVGL.
 
-Проверки и их границы: [первый проигрыватель](reviews/REVIEW_20261029_windows-player.md),
-[четыре схемы](reviews/REVIEW_20261029_windows-schemes.md).
+Проверки и их границы: [первый проигрыватель](reviews/REVIEW_20261029-2_examples_windows-player.ru.md),
+[четыре схемы](reviews/REVIEW_20261029-3_examples_windows-schemes.ru.md).
 
 ## Каталог данных и необязательная история, 2026-11-07
 

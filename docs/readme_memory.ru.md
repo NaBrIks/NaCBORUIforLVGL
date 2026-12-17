@@ -1,5 +1,6 @@
 # Память, размер прошивки и отклик
 
+[English](readme_memory.md)
 Замеры 12.11.2026 для NaCBORUIforLVGL на базе `9b083a5` с исправленной сборкой профиля без ProjectService.
 Основная матрица относится к Waveshare ESP32-S3 Touch LCD 7 (800 × 480),
 ESP-IDF 5.5.6, LVGL 9.6.0, PlatformIO, Release. NaWServer и остальные
@@ -120,9 +121,9 @@ Waveshare использует полноразмерные RGB565-буферы 
 DIRECT/2 — 4471 КиБ. Разница 749 КиБ близка к расчётным 750 КиБ.
 Визуальные особенности однобуферных режимов описаны в отчёте по порциям.
 
-[RAW и RLE](reviews/REVIEW_20261111_display-rle.md) ·
-[HTTP и WS](reviews/REVIEW_20261111_display-ws.md) ·
-[Один и два буфера](reviews/REVIEW_20261111_display-packets.md)
+[RAW и RLE](reviews/REVIEW_20261111-2_network_display-rle.ru.md) ·
+[HTTP и WS](reviews/REVIEW_20261111-3_network_display-ws.ru.md) ·
+[Один и два буфера](reviews/REVIEW_20261111_network_display-packets.ru.md)
 
 ## Компактный дисплей LilyGO
 

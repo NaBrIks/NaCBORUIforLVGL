@@ -2,7 +2,7 @@
 
 Английская документация использует имена `name.md`, русская — `name.ru.md`.
 
-[English](Readme.md) · [Документация](docs/README.md) · [Примеры](examples/) · [MIT](LICENSE)
+[English](Readme.md) · [Документация](docs/README.ru.md) · [Примеры](examples/) · [MIT](LICENSE)
 
 **Создавайте интерфейсы LVGL с нуля и обновляйте их после установки —
 вручную или с помощью ИИ-агента.** Экраны, стили, привязки к данным и действия
@@ -36,7 +36,7 @@ API проекта. **Изменился только проект интерф�
 | [Данные и события](docs/readme_bindings.ru.md) | Типизированные значения, структуры и ограниченные массивы. Биндинги обновляют виджеты, события вызывают действия или записывают в разрешённые источники. |
 | [Схемы и нативные виджеты](docs/readme_native_components.ru.md) | Стек именованных стилей, части и состояния LVGL, регистрация компонентов приложения с каталогом возможностей. |
 | [Веб-редактор](docs/readme_modules_files_css_mcp.ru.md) | Редактирование JSON/CBOR, стилей и биндингов в браузере. «Макет» использует CSS, «LVGL» показывает реальный кадр цели. |
-| [Designer Windows/Android](tools/designer/README.md) | Авторинг через модель и каталог устройства. Прямой API использует общие кодеки внутри приложения. [MCP опционален](docs/readme_mcp.ru.md). |
+| [Designer Windows/Android](https://github.com/NaBrIks/NaCBORUIDesigner) | Отдельное MAUI-приложение, использующее `NaCBORUI.Codecs` (`dotnet/NaCBORUI.Codecs`). Прямой API использует общие кодеки внутри приложения. [MCP опционален](docs/readme_mcp.ru.md). |
 | [Передача экрана](docs/readme_display_feedback.ru.md) | Нативные кадры и удалённый ввод. 7″ S3 передаёт изменившиеся области в LVF2 по HTTP или WebSocket. |
 
 ## Данные и события
@@ -140,8 +140,9 @@ Windows](examples/windows_player/README.md) содержит порты, тес�
 
 Начните с [публичных заголовков C++](include/lvgl_cbor/README.md), [API
 проектов](docs/readme_projects.ru.md) и [каталога примеров](examples/README.md). Ядро
-лежит в `src`, общие кодеки — в `packages`, нативные HTTP-адаптеры — в
-`integrations/nawserver`. Designer — отдельное приложение в `tools/designer` с внешней
-зависимостью от исходников SPLA.
+лежит в `src`, общие кодеки и промпты — в `packages`, NuGet-пакет
+`NaCBORUI.Codecs` — в `dotnet/NaCBORUI.Codecs`, а нативные HTTP-адаптеры — в
+`integrations/nawserver`. Отдельный MAUI Designer вынесен в репозиторий
+[NaCBORUIDesigner](https://github.com/NaBrIks/NaCBORUIDesigner).
 
-Собственный код распространяется под MIT. Сохраняйте сторонние уведомления об адаптациях платы, шрифтах, иконках и библиотеках. [Область лицензии](LICENSES.md) · [Уведомления](THIRD_PARTY_NOTICES.md) · [Закреплённый Uncrustify для C/C++](agents/code_style.ru.md)
+Собственный код распространяется под MIT. Сохраняйте сторонние уведомления об адаптациях платы, шрифтах, иконках и библиотеках. [Область лицензии](LICENSES.md) · [Уведомления](THIRD_PARTY_NOTICES.md) · [Закреплённый Uncrustify для C/C++](docs/readme_code_style.ru.md)

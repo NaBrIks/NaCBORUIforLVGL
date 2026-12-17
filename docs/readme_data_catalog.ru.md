@@ -1,10 +1,11 @@
 # Реестр данных, выборочный каталог и история
 
+[English](readme_data_catalog.md)
 Приложение владеет одним `DataRegistry`. Он содержит описания источников и действий,
 последние подтверждённые значения и группы для поиска. Страницы владеют подписками,
 биндингами и событиями. Переписывать движок привязок ради нового каталога не требуется.
-Решение: [ADR](adr/ADR_20261107_data-catalog-history.md),
-проверка: [отчёт](reviews/REVIEW_20261107_data-catalog-history.md).
+Решение: [ADR](adr/ADR_20261107_data_catalog-and-history.ru.md),
+проверка: [отчёт](reviews/REVIEW_20261107_data_catalog-and-history.ru.md).
 
 ## Описание и публикация
 
@@ -208,4 +209,4 @@ maxBytes — предел ответа, не allocator. DataView закрепл�
 не накапливайте неограниченный список старых view. Простой API не вводит фонового GC,
 отдельных реестров на каждую страницу или отдельного storage для MCP.
 
-Android остаётся [планом](plans/PLAN_20261107_android-voice-designer.md).
+Android остаётся [планом](plans/PLAN_20261107_designer_android-voice-designer.ru.md).

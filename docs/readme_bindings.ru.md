@@ -1,9 +1,10 @@
 # Данные, привязки и события
 
+[English](readme_bindings.md)
 Общие форматы и условное представление: [руководство](readme_presentations.ru.md).
 
 
-Реализовано по поручению владельца от 2026-10-22 в общем проекте после рефакторинга. Контракт — [binding-api-v1.json](../contracts/binding-api-v1.json), решение — [ADR](adr/ADR_20261022_data-bindings-events.md), подтверждённые проверки — [отчёт](reviews/REVIEW_20261023_bindings-events.md).
+Реализовано по поручению владельца от 2026-10-22 в общем проекте после рефакторинга. Контракт — [binding-api-v1.json](../contracts/binding-api-v1.json), решение — [ADR](adr/ADR_20261022_data_bindings-and-events.ru.md), подтверждённые проверки — [отчёт](reviews/REVIEW_20261023_data_bindings-and-events.ru.md).
 
 ## Где это находится в общем проекте
 

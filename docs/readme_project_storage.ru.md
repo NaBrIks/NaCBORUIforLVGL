@@ -1,5 +1,6 @@
 # Каталог независимых экранов и стилей
 
+[English](readme_project_storage.md)
 Стандарт `lvgl-project-catalog-1` — файловое представление **одного слоя изменений** ProjectService. База остаётся в прошивке либо другом `ProjectSource`. Каталог не создаёт дополнительных приоритетов, не меняет screen/style ABI и не является файловым менеджером.
 
 Код приложения знает только имя: `projects.load_screen("radar", reply)`. Пути, раздел, монтирование и политика задаются приложением; браузер и MCP узнают состав через сервис.
@@ -64,7 +65,7 @@
 
 ```powershell
 # Сборка приложения и подготовка файлов, без записи на устройство.
-& tools/build_s3.ps1 -PreserveProject C:/absolute/previous-project.cbor
+& tools/build_s3.ps1 -PreserveProject <previous-project.cbor>
 & tools/build_project_fs.ps1
 # Явная первичная установка / замена всего содержимого FS!
 & tools/deploy_s3.ps1 -Port COMx -ExpectedMac 02:00:00:00:00:01 -ProvisionFilesystem

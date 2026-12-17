@@ -66,7 +66,7 @@ The application menu **Оформление: Кремовая → Цветова
 Кремовая, Изумрудная, Тёмная**, in the UI-standard order, with the current choice
 checked. The default catalog uses Cream. Custom catalogs may override ordinary
 role style properties, including radius/borders; the registry example provides
-Classic, Space and Pony variants. See [custom appearance](../../docs/readme_appearance.ru.md).
+Classic, Space and Pony variants. See [custom appearance](../../docs/readme_appearance.md).
 
 The palette data in `../common/appearance/schemes.json` comes from TechnicalShell's standard color
 tokens. These are data values, not a copy of its CSS or frontend implementation.
@@ -208,10 +208,10 @@ Designer normally connects to this player using Direct API. To test the
 limited native MCP proof of concept, build with `LVGL_CBOR_NATIVE_MCP=ON`
 (default `OFF`) and start the player with the API enabled. NaWServer then
 serves `/mcp` on the same loopback address and port. Use the
-[native MCP build and verification guide](../../docs/readme_windows_native_mcp.ru.md)
+[native MCP build and verification guide](../../docs/readme_windows_native_mcp.md)
 for its supported operations.
 
-[API guide](../../docs/readme_windows_api.ru.md).
+[API guide](../../docs/readme_windows_api.md).
 
 ## Verification
 
@@ -373,9 +373,9 @@ SystemMetrics histories remain independent. Test the OFF executable with
 For a new design, use Designer in Direct API mode to edit ordinary project styles
 and ordered component references, then preview or save the project.
 The optional native MCP proof of concept has its own verification guide.
-See [catalog/history](../../docs/readme_data_catalog.ru.md),
-[custom appearance via MCP](../../docs/readme_appearance.ru.md) and
-[validation](../../docs/reviews/REVIEW_20261107_data-catalog-history.md).
+See [catalog/history](../../docs/readme_data_catalog.md),
+[custom appearance via MCP](../../docs/readme_appearance.md) and
+[validation](../../docs/reviews/REVIEW_20261107_data_catalog-and-history.md).
 
 ## Native graphics gallery
 
@@ -386,18 +386,18 @@ Run `npm run player:test-graphics` for hidden native pixel/animation acceptance.
 
 `LVGL_CBOR_GRAPHICS_GALLERY=ON` is the default Windows CMake profile; OFF excludes
 the extra native component/resources and heavy decoder/vector flags. MCU profiles
-are unchanged. See [formats, flags and validation](../../docs/readme_graphics.ru.md).
+are unchanged. See [formats, flags and validation](../../docs/readme_graphics.md).
 
 A saved Windows project survives authored-base upgrades through the existing
 ProjectService and FileProjectStore. Legacy stores without a cached original base
 can use `--base-recovery original.json` once; an incorrect base never resets user
-changes. See [Windows storage and verification](../../docs/readme_windows_api.ru.md).
+changes. See [Windows storage and verification](../../docs/readme_windows_api.md).
 
 NaWServer serves native display and pointer input at `/viewer` and the project
-editor at `/editor/`. Use the [SPLA-based Designer](../../tools/designer/README.md)
-for model-driven authoring. It carries the bilingual instructions and method
-references in `tools/designer/prompts`. See
-[display transport and MCP feedback](../../docs/readme_display_feedback.ru.md).
+editor at `/editor/`. Use the standalone [NaCBORUIDesigner](https://github.com/NaBrIks/NaCBORUIDesigner)
+for model-driven authoring. The bilingual instructions and method references live in
+`packages/authoring-prompts/` (packaged in `NaCBORUI.Codecs`). See
+[display transport and MCP feedback](../../docs/readme_display_feedback.md).
 
 Upgrading an existing saved project preserves its old pages by design. If Settings
 was the unmodified old demo page, reset only its `screens/settings` override using

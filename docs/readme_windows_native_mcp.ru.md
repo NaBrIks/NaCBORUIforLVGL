@@ -1,5 +1,6 @@
 # Windows: необязательный native MCP PoC
 
+[English](readme_windows_native_mcp.md)
 Основной путь Designer — прямой HTTP API устройства с общими JS-кодеками в
 MAUI/WebView. Он не требует MCP endpoint, процесса Node или прокси.
 Этот отдельный эксперимент проверяет стоимость настоящего встроенного MCP.
@@ -41,7 +42,7 @@ Project/screen/style JSON, `preview_project` и `save_project` не объявл
 Не выдавайте этот PoC за полный альтернативный конструктор.
 
 `get_ui_reference` отдаёт существующие английские справочники поставки из
-`tools/designer/prompts`, относительно web-root репозитория. Для переноса этого
+`packages/authoring-prompts`, относительно web-root репозитория. Для переноса этого
 PoC вне checkout эти файлы тоже должны быть доступны. Отсутствие/превышение
 бюджета возвращает ошибку, а не урезанную инструкцию.
 

@@ -1,10 +1,12 @@
 # Модули редактора, файлы и CSS
 
+[English](readme_modules_files_css_mcp.md)
+
 ## Где хранится редактор
 
 Vue-приложение собирается в HTML, JavaScript и CSS. `tools/pack_assets.mjs` сжимает HTML и `dist/assets` gzip и создаёт `assets.generated.hpp`. S3 хранит массивы `const uint8_t` во Flash и отправляет их по HTTP с `Content-Encoding: gzip`. Распаковка и редактор исполняются в браузере. Полного распакованного редактора в RAM S3 нет; HTTP/WS используют рабочие буферы и соединения. Документы сохраняются в localStorage браузера и в явно выгруженных файлах, не записываются автоматически во Flash устройства.
 
-Справочники `dist/reference` доступны на ПК и не включаются в прошивку. `assets.manifest.generated.json` после упаковки перечисляет каждый встроенный файл, его размер до сжатия и во Flash. Измерения: [отчёт](reviews/REVIEW_20261022_modules-files-css-mcp.md).
+Справочники `dist/reference` доступны на ПК и не включаются в прошивку. `assets.manifest.generated.json` после упаковки перечисляет каждый встроенный файл, его размер до сжатия и во Flash. Измерения: [отчёт](reviews/REVIEW_20261022_web_modules-files-css.ru.md).
 
 ## Макет и настоящий LVGL
 
@@ -50,7 +52,7 @@ S3 создаёт первый снимок по запросу: штатные 
 при первом подключении к origin; время подготовки уже входит в этот интервал.
 Пауза, скрытая вкладка, смена устройства и закрытие просмотрщика отменяют
 текущий запрос. PNG для инструментов модели кодируется в WebView canvas.
-[Проверка Windows и реального S3](reviews/REVIEW_20261110_native-viewer-frame.md).
+[Проверка Windows и реального S3](reviews/REVIEW_20261110_web_native-viewer-frame.ru.md).
 
 
 Браузерные CORS/Origin-проверки остаются в силе. Windows NaWServer API принимает

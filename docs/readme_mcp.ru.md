@@ -1,8 +1,9 @@
 # Прямой API и опциональный MCP
 
+[English](readme_mcp.md)
 Основной путь Designer — прямой API устройства. Общие JS-кодеки выполняются
 внутри приложения, а сеть — через его HttpClient. Node.js на телефоне не нужен.
-Подробности: [режимы подключения и USB](readme_designer_connections.ru.md).
+Подробности: [режимы подключения и USB](https://github.com/NaBrIks/NaCBORUIDesigner#target-connection-modes).
 
 Два MCP-профиля используют один HTTP-клиент SPLA: встроенный endpoint целевой
 программы и явно заданный внешний совместимый endpoint. Выбор профиля не запускает
@@ -32,8 +33,8 @@ Designer. Каталог не объявляет отсутствующие фу
 
 `get_authoring_instructions` возвращает полный английский комплект инструкций.
 `get_display_frame` возвращает завершённый кадр предпросмотра с метаданными сцены.
-[Запуск](../tools/designer/README.md#optional-mcp-for-external-agents-on-windows) ·
-[снимок после навигации](readme_maui_designer.ru.md#снимок-через-mcp-designer).
+[Запуск](https://github.com/NaBrIks/NaCBORUIDesigner#optional-loopback-mcp-for-external-agents-windows) ·
+[снимок после навигации](https://github.com/NaBrIks/NaCBORUIDesigner).
 
 ## Владение
 
@@ -42,4 +43,4 @@ ProjectService/DataRegistry/StyleService и LVGL исполняют те же д
 доступные источники/действия/виджеты из устройства, не из списка демо-предположений.
 Системные инструкции и полный справочник JSON-методов принадлежат Designer.
 
-История решения: [ADR трёх сетевых режимов](adr/ADR_20261110_designer-three-connection-modes.md).
+История решения: [ADR трёх сетевых режимов](adr/ADR_20261110_designer_three-connection-modes.ru.md).

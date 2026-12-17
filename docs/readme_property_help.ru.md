@@ -1,5 +1,6 @@
 # Пояснения свойств редактора
 
+[English](readme_property_help.md)
 Краткие русские пояснения в `frontend/src/style-help.js` составлены по документации из локального исходного дерева LVGL 9.6.0:
 
 - `docs/src/common-widget-features/styles/style-properties.mdx` — смысл свойств, единицы, значения по умолчанию;

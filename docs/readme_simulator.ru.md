@@ -1,5 +1,6 @@
 # Быстрая работа над сайтом
 
+[English](readme_simulator.md)
 Для настоящего LVGL без платы используйте отдельный [Windows-проигрыватель](readme_windows_player.ru.md). Ниже описан именно браузерный CSS-предпросмотр.
 
 Запуск: `RunSimulator.cmd` в корне или `npm run sim`.

@@ -1,5 +1,7 @@
 # Consume NaCBORUIforLVGL from Git
 
+[Русский](readme_git_dependency.ru.md)
+
 Use the same pinned Git commit for the ESP-IDF component and the Node tools.
 The example below uses a revision tested with ESP-IDF 5.5.6 and LVGL 9.6.0.
 
